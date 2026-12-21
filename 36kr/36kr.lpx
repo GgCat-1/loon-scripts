@@ -1,0 +1,20 @@
+#!name = 36氪去广告
+#!desc = 拦截 36氪广告展示接口（开屏与信息流广告下发）。1 项开关可调，内容异常时关「广告接口」恢复。需开启 MITM 并信任证书。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/36Kr.png
+#!openUrl = https://apps.apple.com/app/id593394038
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 去广告, 36氪
+
+[Argument]
+arg1 = switch,true,tag=广告接口,desc=拦截 gateway.36kr.com 广告展示接口
+
+[Rewrite]
+# > 广告展示接口@GgCat-1
+request if ${arg1} == true && ${url} ~= /^https?:\/\/gateway\.36kr\.com\/api\/adx\/ad\/show/i then reject_dict(200)
+
+[MitM]
+hostname = gateway.36kr.com

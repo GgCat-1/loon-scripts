@@ -16,13 +16,13 @@ arg4 = input,"5 13 * * *",tag=补签时间
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.cn\/app-api\/api\/user-sign\/v2\/(my-page\/status|sign)(\?|$)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221c") with enable=${arg2}, tag="九号出行获取凭证", timeout=10, requires_body=true
+request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.cn\/app-api\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221d") with enable=${arg2}, tag="九号出行获取凭证", timeout=10, requires_body=true
 # > 定时任务@GgCat-1
-cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221c") with enable=${arg1}, tag="九号出行签到", timeout=300
-cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221c") with enable=${arg1}, tag="九号出行补签", timeout=300
+cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221d") with enable=${arg1}, tag="九号出行签到", timeout=300
+cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221d") with enable=${arg1}, tag="九号出行补签", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221c", {mode: "manual"}) with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=180
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221c", {mode: "check"}) with tag="九号出行凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221d", {mode: "manual"}) with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221d", {mode: "check"}) with tag="九号出行凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = cn-cbu-gateway.ninebot.cn

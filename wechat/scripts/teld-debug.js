@@ -1,18 +1,11 @@
-// 特来电广告定位：只打印字段名，不打印值
+// 特来电广告定位：打印每个接口 SID 与顶层字段名，不打印值
 try {
+  const url = ($request && $request.url) || "";
+  const m = url.match(/SID=([^&]+)/);
   const obj = JSON.parse($response.body || "{}");
-  let inner = obj && obj.data && obj.data.ConfigContent;
-  if (typeof inner === "string") { try { inner = JSON.parse(inner); } catch (e) { inner = null; } }
-  const seen = [];
-  (function walk(o, path, depth) {
-    if (!o || typeof o !== "object" || depth > 5) return;
-    Object.keys(o).forEach(k => {
-      const p = path ? path + "." + k : k;
-      seen.push(p + " (" + (Array.isArray(o[k]) ? "array" + o[k].length : typeof o[k]) + ")");
-      walk(o[k], p, depth + 1);
-    });
-  })(inner, "ConfigContent", 0);
-  console.log("[teld] inner keys: " + seen.slice(0, 100).join(" | "));
+  const d = obj.data;
+  const dk = Array.isArray(d) ? "array" + d.length : (d && typeof d === "object" ? Object.keys(d).slice(0, 20).join(",") : typeof d);
+  console.log("[teld] SID=" + (m ? m[1] : "?") + " data=" + dk);
 } catch (e) {
   console.log("[teld] parse fail: " + e.message);
 }

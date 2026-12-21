@@ -155,6 +155,7 @@ function check() {
 let arg = {};
 if (typeof $argument === "object" && $argument) arg = $argument;
 else if (typeof $argument === "string" && $argument) {
+  if ($argument === "manual" || $argument === "check") arg.mode = $argument;
   try { arg = JSON.parse($argument); } catch (e) {
     $argument.split(",").forEach(pair => {
       const i = pair.indexOf("=");

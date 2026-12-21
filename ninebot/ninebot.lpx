@@ -2,6 +2,7 @@
 #!desc = 打开九号出行 App 签到页自动捕获令牌与签到请求（首次需手动签到一次），每天 08:05 自动签到、13:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证只存本地、不会出现在通知里；失效时重新打开签到页即可重新捕获。需开启 MITM 并信任证书。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/9f/7c/099f7c2f-c5b0-878b-b919-b4819d8e1762/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21

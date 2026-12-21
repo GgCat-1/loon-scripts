@@ -1,0 +1,64 @@
+#!name = 高德地图去广告
+#!desc = 移除开屏广告、首页/打车/导航/搜索推广，精简我的页面。无参数开关，功能异常时整体关闭插件恢复。需开启 MITM 并信任证书。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 去广告, 高德地图
+
+# 规则思路参考社区公开插件整理，脚本托管在本仓库。
+
+[Rule]
+# > HTTPDNS 拦截@GgCat-1
+AND,((URL-REGEX, "^http:\/\/.+\/amdc\/mobileDispatch"), (USER-AGENT, "AMapiPhone*")),REJECT
+
+[Rewrite]
+# > 开屏广告@GgCat-1
+^https:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt reject-dict
+^https:\/\/m5(-x)?\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? response-body-json-jq '.data.ad |= map(.set.setting.display_time = 0 | .creative |= map(.start_time = 3818332800 | .end_time = 3818419199))'
+# > 打车页面推广@GgCat-1
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource\/home reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/fluorite\/resource reject-dict
+# > 首页推广@GgCat-1
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs reject-dict
+^https:\/\/m5(-x)?\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets reject-dict
+^https:\/\/render\.amap\.com\/ws\/render\/api\/data reject-dict
+# > 搜索推广@GgCat-1
+^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured reject-dict
+^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/search_poi\/tips_adv reject-dict
+# > 导航推广@GgCat-1
+^https:\/\/m5(-x)?\.amap\.com\/ws\/aos\/activity\/bus\/sign\/task reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/driving reject-dict
+^https:\/\/m5(-x)?\.amap\.com\/ws\/aos_public_travel\/recommend_plan reject-dict
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh reject-dict
+# > 订单页推广@GgCat-1
+^https:\/\/m5(-x)?\.amap\.com\/ws\/info_bff\/rankingCard reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/remark\/satisfactionConf reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/feedback\/get_card_questions reject-dict
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource response-body-json-jq 'del(.data.banner, .data.popup)'
+# > 我的页面精简@GgCat-1
+^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? response-body-json-jq '.data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][])))'
+
+# > 首页金刚区精简@GgCat-1
+^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/scene\/recommend response-body-json-jq '.data.toolsRecommend.data.default |= map(select(.id == 102 or .id == 103 or .id == 106 or .id == 151)) | .data.shadingWords = {}'
+
+[Script]
+# > 打车页面图标菜单@GgCat-1
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="打车页面图标菜单", timeout=10, requires_body=true
+# > 搜索目的地详情广告@GgCat-1
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search\/poi\/detail/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="搜索目的地详情广告", timeout=10, requires_body=true
+# > 搜索结果列表广告@GgCat-1
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/search_poi\/search\/sp/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="搜索结果列表广告", timeout=10, requires_body=true
+# > 酒店页面广告@GgCat-1
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/info_bff\/tradeUnionPortal/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="酒店页面广告", timeout=10, requires_body=true
+
+# > 首页卡片精简@GgCat-1
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/faas\/amap-navigation\/(main-page|api-config)|^https:\/\/m5(-x)?\.amap\.com\/ws\/(shield\/frogserver\/aocs\/updatable|msgbox\/pull)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="首页卡片精简", timeout=10, requires_body=true
+
+[MitM]
+hostname = m5.amap.com, m5-x.amap.com, fp.amap.com, amap-aos-info-nogw.amap.com, m5-zb.amap.com, info.amap.com, ai.amap.com, render.amap.com

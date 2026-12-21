@@ -1,0 +1,24 @@
+#!name = 微信公众号去广告
+#!desc = 过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，图片异常时关「广告素材域名」恢复。需开启 MITM 并信任证书。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 去广告, 微信公众号
+
+[Argument]
+arg1 = switch,true,tag=公众号广告接口,desc=拦截文章广告、相关文章与推荐搜索接口
+arg2 = switch,true,tag=广告素材域名,desc=拦截 wxs.qq.com 广告素材，若朋友圈图片异常可关闭
+
+[Rule]
+# > 广告素材域名@GgCat-1
+DOMAIN-SUFFIX,wxs.qq.com,REJECT,enable=${arg2}
+
+[Rewrite]
+# > 公众号广告与推荐接口@GgCat-1
+request if ${arg1} == true && ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle|relatedsearchword)/i then reject_dict(200)
+
+[MitM]
+hostname = mp.weixin.qq.com

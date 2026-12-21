@@ -1,0 +1,19 @@
+#!name = 微信外部链接解锁
+#!desc = 跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 功能增强, 微信
+
+[Argument]
+arg1 = switch,true,tag=外部链接解锁,desc=解析拦截页并跳转原始链接
+
+[Script]
+# > 微信外部链接解锁@GgCat-1
+response if ${url} ~= /^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.js?v=20261220") with tag="微信外部链接解锁", requires_body=true, enable=${arg1}
+
+[MitM]
+hostname = weixin110.qq.com, security.wechat.com

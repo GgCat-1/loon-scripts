@@ -1,0 +1,28 @@
+#!name = 拼多多百亿补贴会员打卡
+#!desc = 打开拼多多百亿补贴会员打卡页自动捕获 CK，每天 08:18 定时打卡领积分，13:10 自动补打（已打卡自动跳过，时间可在插件页修改）。CK 只存本地；失效时重新打开打卡页即可重新捕获。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/refs/heads/main/App_icon/1024px/%E6%8B%BC%E5%A4%9A%E5%A4%9A.png
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 签到, 拼多多
+
+[Argument]
+arg1 = switch,true,tag=定时打卡
+arg2 = switch,true,tag=捕获 CK
+arg3 = input,"18 8 * * *",tag=打卡时间
+arg4 = input,"10 13 * * *",tag=补打时间
+
+[Script]
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/|api\.pinduoduo\.com\/api\/|mobile\.yangkeduo\.com\/)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg2}, tag="拼多多获取CK", timeout=10
+# > 定时任务@GgCat-1
+cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg1}, tag="拼多多打卡", timeout=300
+cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg1}, tag="拼多多补打", timeout=300
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with tag="拼多多凭证检查", img_url="key.system", timeout=10
+
+[MitM]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

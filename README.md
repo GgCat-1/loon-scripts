@@ -1,0 +1,70 @@
+# Loon 插件合集
+
+## ⚠️ 使用须知（导入前先看）
+
+1. **MITM 证书**：去广告与链接解锁类插件需要开启 MITM 并在系统设置里信任 Loon 证书，否则规则不会生效；签到类捕获凭证同样需要。
+2. **误伤排查**：某个 App 功能异常时，先关掉对应插件的开关（每个插件下方写了关哪个开关恢复什么），恢复正常即为该规则误伤；没有开关的插件整体关闭排查。
+3. **凭证只存本地**：签到类插件捕获的 token/CK 只保存在本机 Loon 持久化存储中，不会出现在通知里，也不会上传。失效时按各插件说明重新打开对应页面即可重新捕获。
+4. 导入前建议先备份当前 Loon 配置。
+
+## 签到打卡
+
+### 吉利汽车自动签到
+- 插件：[geely.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely.lpx)
+- 脚本：geely-sign.js
+- 功能：打开吉利汽车 App 自动捕获 token，每天 08:10 先社区点赞再签到、签到后自动取消点赞，13:10 与 21:10 自动补签（已签到自动跳过，时间可在插件页修改）。token 只存本地、不会出现在通知里；失效时重新打开 App 即可重新捕获。
+- 开关：`定时签到` 关闭后停止全部定时与补签；`捕获凭证` 关闭后不再更新 token（凭证失效后需重新打开）。
+- 凭证失效：通知提示凭证失效时，打开吉利汽车 App 任意页面触发重新捕获，再用插件页「凭证检查」确认。
+
+### 拼多多百亿补贴会员打卡
+- 插件：[pdd.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.lpx)
+- 脚本：pdd.js
+- 功能：打开拼多多百亿补贴会员打卡页自动捕获 CK，每天 08:18 定时打卡领积分，13:10 自动补打（已打卡自动跳过，时间可在插件页修改）。CK 只存本地；失效时重新打开打卡页即可重新捕获。
+- 开关：`定时打卡` 关闭后停止定时与补打；`捕获 CK` 关闭后不再更新 CK（失效后需重新打开）。
+- 凭证失效：通知提示凭证失效时，打开百亿补贴会员打卡页触发重新捕获，再用插件页「凭证检查」确认。
+
+## 去广告
+
+### 知乎去广告
+- 插件：[zhihu.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/zhihu.lpx)
+- 脚本：zhihu.js
+- 功能：移除开屏/首页 Banner/信息流/搜索/回答/评论/我的页面/侧边栏广告与推广，54 项细分开关可在插件页或 App 内「首页/我的页-侧边栏-Zhihu」控制隐藏/恢复。需开启 MITM 并信任证书。
+- 开关：54 项按首页/搜索/信息流/回答/评论/我的页面/侧边栏分组，关闭任一开关即恢复对应位置的原内容；某页面功能异常时先关该分组开关排查。
+
+### 高德地图去广告
+- 插件：[amap/amap.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.lpx)
+- 脚本：amap/amap.js
+- 功能：移除开屏广告、首页/打车/导航/搜索推广，精简我的页面。无参数开关，功能异常时整体关闭插件恢复。需开启 MITM 并信任证书。
+- 开关：无参数开关；打车/导航/搜索功能异常时整体关闭本插件恢复。
+
+### 微信小程序去广告
+- 插件：[wechat/wechat.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/wechat.lpx)
+- 脚本：wechat/scripts/
+- 功能：常用微信小程序开屏/弹窗/横幅去广告（微快递、茶颜悦色、CoCo、一点点、古茗、罗森、全家、EMS、T3 出行等）。2 项开关可调，功能异常时关对应开关恢复。需开启 MITM 并信任证书。
+- 开关：`广告素材域名` 关闭后恢复微信/广点通广告素材域名（图片视频异常时关）；`高误伤规则` 关闭后恢复整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等小程序功能异常时关）。
+
+### 微信公众号去广告
+- 插件：[wechat-official/wechat-official.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-official/wechat-official.lpx)
+- 功能：过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，图片异常时关「广告素材域名」恢复。需开启 MITM 并信任证书。
+- 开关：`公众号广告接口` 关闭后恢复文章广告、相关文章与推荐搜索接口；`广告素材域名` 关闭后恢复 wxs.qq.com 广告素材（朋友圈图片异常时关）。
+
+## 功能增强
+
+### 微信外部链接解锁
+- 插件：[wechat-unlock/wechat-unlock.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.lpx)
+- 脚本：wechat-unlock/wechat-unlock.js
+- 功能：跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。
+- 开关：`外部链接解锁` 关闭后恢复微信拦截中间页。
+
+## 导入方式
+
+复制插件链接，在 Loon 插件页添加；或用一键导入：
+`https://www.nsloon.com/openloon/import?plugin=<插件链接>`
+
+## ⚠️ 免责声明
+
+1. 本仓库插件与脚本仅供学习研究、个人自动化测试使用，不得用于任何商业用途或违反应用服务条款的行为。
+2. 使用本仓库内容需自行评估风险并**承担全部责任**。使用者应确保自己的行为符合当地法律法规及对应应用的服务条款。
+3. 请勿将本仓库内容用于任何**商业用途、批量自动化、绕过付费、薅羊毛**等违反应用服务条款的行为。如因此引发的任何法律纠纷，使用者自行**承担全部责任**。
+4. 本仓库部分脚本基于社区开源项目改造，版权归原作者所有。本仓库仅做适配性修改与维护，不主张对原始内容的版权。
+5. 若任何单位或个人认为本仓库中的内容可能涉嫌侵犯其权利，可通过 GitHub Issue 联系维护者，**提供有效的身份证明与权利证明后**，将在确认后及时删除相关内容。

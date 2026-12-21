@@ -25,6 +25,7 @@ function saveState(st) { $persistentStore.write(JSON.stringify(st), KEY); }
 // ---------- 捕获模式 ----------
 function capture() {
   const url = $request.url || "";
+  log("capture hit, path=" + url.split("?")[0].split("/").slice(-3).join("/"));
   const isStatus = url.indexOf("/my-page/status") !== -1;
   const isSign = /\/sign(\?|$)/.test(url);
   if (!isStatus && !isSign) return $done({});
@@ -142,6 +143,7 @@ async function runSign(manual) {
 function check() {
   const st = loadState();
   const has = v => (v ? "有" : "缺");
+  log("check headers=" + has(st.headers) + " statusBody=" + has(st.statusBody) + " signBody=" + has(st.signBody));
   notify("九号出行签到", "凭证检查",
     "令牌：" + has(st.headers) + "；状态请求：" + has(st.statusBody) +
     "；签到请求：" + has(st.signBody) +

@@ -8,13 +8,14 @@
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21
 #!tag = 去广告, 36氪
+#!source = f08a86201ed21621e1c166707e37bf380209dc418b51d9af77824d99eecd89da
 
 [Argument]
-arg1 = switch,true,tag=广告接口,desc=拦截 gateway.36kr.com 广告展示接口
+adApi = switch,true,tag=广告接口,desc=拦截 gateway.36kr.com 广告展示接口
 
 [Rewrite]
 # > 广告展示接口@GgCat-1
-request if ${arg1} == true && ${url} ~= /^https?:\/\/gateway\.36kr\.com\/api\/adx\/ad\/show/i then reject_dict(200)
+request if ${adApi} == true && ${url} ~= /^https?:\/\/gateway\.36kr\.com\/api\/adx\/ad\/show/i then reject_dict(200)
 
 [MitM]
 hostname = gateway.36kr.com

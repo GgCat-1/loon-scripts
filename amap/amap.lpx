@@ -3,12 +3,15 @@
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
+#!openUrl = https://apps.apple.com/app/id461703208
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21
 #!tag = 去广告, 高德地图
+#!source = f5616c24bd0a1c2be6b4eff503c3a18918d7f73054b3b5e7cdb27953f65a8e5a
 
-# 规则思路参考社区公开插件整理，脚本托管在本仓库。
+# 致谢：amap.js 来源 ishowshu/qx（经 IU19930516YPF/Loon-AdBlock 并入，见 amap.js 文件头）；规则思路参考社区公开插件整理。
+
 
 [Rule]
 # > HTTPDNS 拦截@GgCat-1

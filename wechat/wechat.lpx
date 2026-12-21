@@ -8,32 +8,35 @@
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21
 #!tag = 去广告, 微信小程序
+#!source = 0ef71341c29cbaa8588ec527cbb1bb687568750b505791fd4fec87aa9c36b405
 
 [Argument]
-arg1 = switch,true,tag=广告素材域名,desc=拦截微信/广点通广告素材域名，若图片或视频异常可关闭
-arg2 = switch,true,tag=高误伤规则,desc=整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等），对应小程序功能异常时关闭
+adMaterialDomain = switch,true,tag=广告素材域名,desc=拦截微信/广点通广告素材域名，若图片或视频异常可关闭
+highRiskRules = switch,true,tag=高误伤规则,desc=整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等），对应小程序功能异常时关闭
 
 [Rule]
+# 注：行尾 enable=${开关} 为社区常用写法（官方文档未记载 Rule 段用法）；
+# 若关开关后域名仍被拦截，请在 Loon 日志确认并反馈，届时改走 Rewrite 方案。
 # > 微信广告素材域名@GgCat-1
 # 注：wxs.qq.com 泛域名拦截已移除，避免与微信公众号插件的「广告素材域名」开关重复；
-# 需要拦截 wxs.qq.com 全部素材时请启用公众号插件并打开其 arg2。
-DOMAIN, wxsnsad.tc.qq.com, REJECT,enable=${arg1}
-DOMAIN-SUFFIX, gdt.qq.com, REJECT,enable=${arg1}
-DOMAIN, wxsnsdy.wxs.qq.com, REJECT,enable=${arg1}
-DOMAIN, wxsmsdy.video.qq.com, REJECT,enable=${arg1}
-DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT,enable=${arg1}
+# 需要拦截 wxs.qq.com 全部素材时请启用公众号插件并打开其 highRiskRules。
+DOMAIN, wxsnsad.tc.qq.com, REJECT,enable=${adMaterialDomain}
+DOMAIN-SUFFIX, gdt.qq.com, REJECT,enable=${adMaterialDomain}
+DOMAIN, wxsnsdy.wxs.qq.com, REJECT,enable=${adMaterialDomain}
+DOMAIN, wxsmsdy.video.qq.com, REJECT,enable=${adMaterialDomain}
+DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT,enable=${adMaterialDomain}
 
 # 收钱吧广告域名（整域名，可能误伤其支付页素材）
-DOMAIN, ads-shopping.shouqianba.com, REJECT,enable=${arg1}
+DOMAIN, ads-shopping.shouqianba.com, REJECT,enable=${adMaterialDomain}
 
 # 猫眼广告域名（整域名）
-DOMAIN, ad.maoyan.com, REJECT,enable=${arg1}
+DOMAIN, ad.maoyan.com, REJECT,enable=${adMaterialDomain}
 
 # 停车类广告域名（整域名，可能误伤停车缴费页素材）
-DOMAIN, e.jparking.cn, REJECT,enable=${arg1}
+DOMAIN, e.jparking.cn, REJECT,enable=${adMaterialDomain}
 
 [Rewrite]
-# --- 各小程序广告接口（高误伤条目已逐条标注，绑 arg2） ---
+# --- 各小程序广告接口（高误伤条目已逐条标注，绑 highRiskRules） ---
 # > 特来电首页弹窗/横幅广告位（CMS-GetAppAd，清空 data）
 response if ${url} ~= /^https:\/\/sg[a-z0-9]*\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetAppAd/i then response.json.jq("if (.data|type)==\"array\" then .data=[] elif (.data|type)==\"object\" then .data={} else . end")
 
@@ -43,7 +46,7 @@ request if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\//i t
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/catering\/advertising\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert-reach/i then reject(404)
 # 高误伤：企迈图片目录，可能误伤正常图片
-request if ${arg2} == true && ${url} ~= /^https:\/\/images\.qmai\.cn\/s214925\/2023/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/images\.qmai\.cn\/s214925\/2023/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaMdbcardWeb\/page\/getGuidePageAds/i then reject(404)
 
@@ -90,7 +93,7 @@ request if ${url} ~= /^https:\/\/minicap\.caocaokeji\.cn\/advert-bss\/pullAdvert
 request if ${url} ~= /^https:\/\/r2\.gzyct\.com\/qrcode\/advert/i then reject_dict(200)
 
 # 高误伤：极兔小程序整域名拦截，可能导致极兔小程序整体不可用
-request if ${arg2} == true && ${url} ~= /^https:\/\/applets\.jtexpress\.com\.cn/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/applets\.jtexpress\.com\.cn/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/api\.hellobike\.com\/api\?adx/i then reject_dict(200)
 
@@ -104,11 +107,11 @@ request if ${url} ~= /^https:\/\/ne\.gdsz\.sinopec\.com\/gateway\/api\/omp\/mt\/
 
 request if ${url} ~= /^https:\/\/qapi\.huolala\.cn\/ads/i then reject_dict(200)
 # 高误伤：货拉拉新用户接口，可能影响新人权益展示
-request if ${arg2} == true && ${url} ~= /^https:\/\/qapi\.huolala\.cn\/home_new_user/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/qapi\.huolala\.cn\/home_new_user/i then reject_dict(200)
 # 高误伤：货拉拉服务列表接口，可能影响下单服务选择
-request if ${arg2} == true && ${url} ~= /^https:\/\/qapi\.huolala\.cn\/get_service_list/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/qapi\.huolala\.cn\/get_service_list/i then reject_dict(200)
 # 高误伤：货拉拉图片目录，可能误伤正常图片
-request if ${arg2} == true && ${url} ~= /^https:\/\/appuser-static\.huolala\.cn\/imgs/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/appuser-static\.huolala\.cn\/imgs/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/apis\.alenable\.com\/mall\/v1\/api\/mall\/skin\/user\/get/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/apis\.alenable\.com\/ycx\/v1\/api\/adPut/i then reject_dict(200)
@@ -117,14 +120,14 @@ request if ${url} ~= /^https:\/\/dock\.tenchii\.com\/DockCard\/api\/mini\/card\/
 
 request if ${url} ~= /^https:\/\/customer-app\.sto\.cn\/api\/app\/banner\/banner/i then reject_dict(200)
 # 高误伤：申通图片目录，可能误伤正常图片
-request if ${arg2} == true && ${url} ~= /^https:\/\/sto-customer-app\.oss-cn-shanghai\.aliyuncs\.com\/images/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/sto-customer-app\.oss-cn-shanghai\.aliyuncs\.com\/images/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/supplier-api\.imdada\.cn\/fe\/public\/ad\/spot\?forwardServiceName=growth-activity/i then reject_dict(200)
 
 # 高误伤：中通配置接口，可能影响小程序功能开关与页面配置
-request if ${arg2} == true && ${url} ~= /^https:\/\/hdgateway\.zto\.com\/getApolloConfig/i then reject(404)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/hdgateway\.zto\.com\/getApolloConfig/i then reject(404)
 # 高误伤：中通轨迹接口，可能影响快递轨迹查询
-request if ${arg2} == true && ${url} ~= /^https:\/\/hdgateway\.zto\.com\/track/i then reject(404)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/hdgateway\.zto\.com\/track/i then reject(404)
 request if ${url} ~= /^https:\/\/hdgateway\.zto\.com\/getAdInfo/i then reject(404)
 request if ${url} ~= /^https:\/\/hdgateway\.zto\.com\/listJumperShow/i then reject(404)
 request if ${url} ~= /^https:\/\/fscdn\.zto\.com\/fs1/i then reject(404)
@@ -136,7 +139,7 @@ request if ${url} ~= /^https:\/\/wxs-weixin\.sd\.zhumanggroup\.com\/api\/v2\/ad/
 request if ${url} ~= /^https:\/\/s\.jiediankeji\.com\/adv/i then reject_dict(200)
 
 # 高误伤：整域名拦截，可能导致对应小程序整体不可用
-request if ${arg2} == true && ${url} ~= /^https:\/\/smarket\.dian\.so/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/smarket\.dian\.so/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/file\.dian\.so\/c\/leto/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/aag\.enmonster\.com\/apa\/index\/advert\/skin/i then reject(404)
@@ -146,7 +149,7 @@ request if ${url} ~= /^https:\/\/ad\.xiaotucc\.com\/advert/i then reject(404)
 request if ${url} ~= /^https:\/\/api-marketing\.zhinengxiyifang\.cn\/api\/v2\/cloudcode\/wechat\/bid/i then reject(404)
 
 # 高误伤：含 unlock 类接口，可能影响松果充电解锁流程
-request if ${arg2} == true && ${url} ~= /^https:\/\/api\.songguo7\.com\/(\w{3})?mp\/v2\/misc\/(toast|user_operate_info|unlock_without_order|unlock_operate_info)/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.songguo7\.com\/(\w{3})?mp\/v2\/misc\/(toast|user_operate_info|unlock_without_order|unlock_operate_info)/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/ccmsupport-sz\.tenpay\.com\/cgi-bin\/common\/ccm_page_element.cgi/i then reject(404)
 
@@ -159,11 +162,11 @@ request if ${url} ~= /^https:\/\/wxapp\.bestwehotel\.com\/gw3\/app-mini\/trip-ho
 
 request if ${url} ~= /^https:\/\/wx\.bthhotels\.com\/miniapp\/weixin\/v1\/home\/index_banner/i then reject_dict(200)
 # 高误伤：如家首页接口，可能影响首页内容加载
-request if ${arg2} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v6\/indexs/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v6\/indexs/i then reject_dict(200)
 # 高误伤：如家首页/本地接口，可能影响首页与门店信息
-request if ${arg2} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v5\/local/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v5\/local/i then reject_dict(200)
 # 高误伤：如家首页/本地接口，可能影响首页与门店信息
-request if ${arg2} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v5\/index/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/app\.homeinns\.com\/api\/v5\/index/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/mxsa\.mxbc\.net\/api\/v1\/adinfo\/adplace\/query/i then reject_dict(200)
 
@@ -179,14 +182,14 @@ request if ${url} ~= /^https:\/\/member\.lxjchina\.com\.cn\/mini-server\/home\/p
 request if ${url} ~= /^https:\/\/cbd-gateway-service-applets\.hualala\.com\/arch\/api\/banner\/QueryBannerImgList/i then reject_dict(200)
 
 # 高误伤：一点点图片目录，可能误伤正常图片
-request if ${arg2} == true && ${url} ~= /^https:\/\/alittle-tea\.oss-cn-shanghai\.aliyuncs\.com\/images\/platform\/alittle/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/alittle-tea\.oss-cn-shanghai\.aliyuncs\.com\/images\/platform\/alittle/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/api\.prod\.dj\.mstand\.cn\/scrm\/app\/mdm\/index\/listAdv\?types/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/gw-passenger-wap\.01zhuanche\.com\/gw-passenger-wap\/zhuanche-passenger-token\/commonSkipToken\/common\/getAdList/i then reject_dict(200)
 
 # 高误伤：德邦会员通用接口，可能影响会员等级信息
-request if ${arg2} == true && ${url} ~= /^https:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/commonInterface/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/commonInterface/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/passengerapi\.saicmobility\.com\/(ad\/requestAd|pay\/v1\/queryOpenedCouponPackages)/i then reject_dict(200)
 
@@ -196,20 +199,20 @@ request if ${url} ~= /^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/tripAds/i 
 request if ${url} ~= /^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent/i then reject_dict(200)
 
 # 高误伤：猫眼赛事列表接口，可能影响赛事页面
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/api\/mobile\/(hotMatchList|eSportsIps)/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/api\/mobile\/(hotMatchList|eSportsIps)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/vod-movie\.maoyan\.com\/vod\/video\/onlineMovies\.json/i then reject_dict(200)
 # 高误伤：猫眼演出接口，可能影响演出列表
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/movie\/wonderShow/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/movie\/wonderShow/i then reject_dict(200)
 # 高误伤：猫眼演出日历/抢票/推荐接口，可能影响演出与抢票功能
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/calendar\/0/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/calendar\/0/i then reject_dict(200)
 # 高误伤：猫眼演出日历/抢票/推荐接口，可能影响演出与抢票功能
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/rob\/main/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/performances\/rob\/main/i then reject_dict(200)
 # 高误伤：猫眼艺人接口，可能影响艺人页面
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/celebrityBasicList\/query/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/celebrityBasicList\/query/i then reject_dict(200)
 # 高误伤：猫眼演出日历/抢票/推荐接口，可能影响演出与抢票功能
-request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/recommend\/performances/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/recommend\/performances/i then reject_dict(200)
 # 高误伤：猫眼社区信息流接口，可能影响社区页面
-request if ${arg2} == true && ${url} ~= /^https:\/\/api\.maoyan\.com\/sns\/common\/feed\/channel\/v2\/list\.json/i then reject_dict(200)
+request if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.maoyan\.com\/sns\/common\/feed\/channel\/v2\/list\.json/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/myshow\/ajax\/ad\/detail/i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/mkt-gateway\.tuhu\.cn\/mkt-scene-marketing-service\/api\/scene\/queryScheme/i then reject_dict(200)

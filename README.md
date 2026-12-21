@@ -45,8 +45,8 @@
 
 ### 微信公众号去广告
 - 插件：[wechat-official/wechat-official.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-official/wechat-official.lpx)
-- 功能：过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，图片异常时关「广告素材域名」恢复。需开启 MITM 并信任证书。
-- 开关：`公众号广告接口` 关闭后恢复文章广告、相关文章与推荐搜索接口；`广告素材域名` 关闭后恢复 wxs.qq.com 广告素材（朋友圈图片异常时关）。
+- 功能：过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，「广告素材域名」默认关闭，开启可能误伤文章图片视频，需要时再开。需开启 MITM 并信任证书。
+- 开关：`公众号广告接口` 关闭后恢复文章广告、相关文章与推荐搜索接口；`广告素材域名` 默认关闭，开启后拦截 wxs.qq.com 全部子域名，若文章图片视频异常请关回。
 
 ### 36氪去广告
 - 插件：[36kr/36kr.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/36kr/36kr.lpx)
@@ -60,6 +60,17 @@
 - 脚本：wechat-unlock/wechat-unlock.js
 - 功能：跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。
 - 开关：`外部链接解锁` 关闭后恢复微信拦截中间页。
+
+## 更新说明（2026-12-21）
+
+- 知乎插件脚本参数改回官方简写语法，54 项开关应能真实传入脚本（此前可能被脚本默认值掩盖）。
+- 各插件参数由 arg1..arg5 改为语义命名，并补齐 openUrl、统一图标规格、添加 `#!source` 来源哈希。**参数改名后，Loon 里已保存的开关与签到/打卡时间会重置为默认值**，自定义过时间的请重新设置。
+- 新增自检脚本 `tools/check_plugins.py` 与维护约定 `docs/维护清单.md`。
+
+## 致谢与许可证
+
+- 高德 `amap.js` 来源 ishowshu/qx（经 IU19930516YPF/Loon-AdBlock 并入）；拼多多 `pdd.js` 原作者 TG@ZenMoFiShi；吉利签到接口与签名方式参考公开的社区脚本整理。详见各文件头。
+- 仓库原创部分采用 MIT 许可证（见 [LICENSE](LICENSE)）；第三方脚本版权仍归原作者，不随本仓库许可证重新授权。
 
 ## 导入方式
 

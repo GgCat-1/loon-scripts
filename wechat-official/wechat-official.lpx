@@ -3,22 +3,26 @@
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!openUrl = https://apps.apple.com/app/id414478124
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21
 #!tag = 去广告, 微信公众号
+#!source = e44ff3cc781e1bccc34ca15c75284b254329a14bb31dcf667d46f8f3e488186d
 
 [Argument]
-arg1 = switch,true,tag=公众号广告接口,desc=拦截文章广告、相关文章与推荐搜索接口
-arg2 = switch,false,tag=广告素材域名,desc=拦截 wxs.qq.com 全部子域名，默认关闭；开启可能误伤文章图片视频，需要时再开
+officialAdApi = switch,true,tag=公众号广告接口,desc=拦截文章广告、相关文章与推荐搜索接口
+adMaterialDomain = switch,false,tag=广告素材域名,desc=拦截 wxs.qq.com 全部子域名，默认关闭；开启可能误伤文章图片视频，需要时再开
 
 [Rule]
+# 注：行尾 enable=${开关} 为社区常用写法（官方文档未记载 Rule 段用法）；
+# 若关开关后域名仍被拦截，请在 Loon 日志确认并反馈，届时改走 Rewrite 方案。
 # > 广告素材域名@GgCat-1
-DOMAIN-SUFFIX,wxs.qq.com,REJECT,enable=${arg2}
+DOMAIN-SUFFIX,wxs.qq.com,REJECT,enable=${adMaterialDomain}
 
 [Rewrite]
 # > 公众号广告与推荐接口@GgCat-1
-request if ${arg1} == true && ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle|relatedsearchword)/i then reject_dict(200)
+request if ${officialAdApi} == true && ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle|relatedsearchword)/i then reject_dict(200)
 
 [MitM]
 hostname = mp.weixin.qq.com

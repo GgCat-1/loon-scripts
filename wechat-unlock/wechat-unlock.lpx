@@ -3,17 +3,19 @@
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!openUrl = https://apps.apple.com/app/id414478124
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-21
 #!tag = 功能增强, 微信
+#!source = af3245ad52313009a527010fae1af2884050d449e7381425ebcd3210495e13ca
 
 [Argument]
-arg1 = switch,true,tag=外部链接解锁,desc=解析拦截页并跳转原始链接
+externalLinkUnlock = switch,true,tag=外部链接解锁,desc=解析拦截页并跳转原始链接
 
 [Script]
 # > 微信外部链接解锁@GgCat-1
-response if ${url} ~= /^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.js?v=20261221b") with tag="微信外部链接解锁", requires_body=true, enable=${arg1}
+response if ${url} ~= /^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.js?v=20261221b") with tag="微信外部链接解锁", requires_body=true, enable=${externalLinkUnlock}
 
 [MitM]
 hostname = weixin110.qq.com, security.wechat.com

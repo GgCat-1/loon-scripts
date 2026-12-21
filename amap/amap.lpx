@@ -19,7 +19,6 @@ AND,((URL-REGEX, "^http:\/\/.+\/amdc\/mobileDispatch"), (USER-AGENT, "AMapiPhone
 ^https:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt reject-dict
 ^https:\/\/m5(-x)?\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? response-body-json-jq '.data.ad |= map(.set.setting.display_time = 0 | .creative |= map(.start_time = 3818332800 | .end_time = 3818419199))'
 # > 打车页面推广@GgCat-1
-^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource\/home reject-dict
 ^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource reject-dict
 ^https:\/\/m5-zb\.amap\.com\/ws\/fluorite\/resource reject-dict
 # > 首页推广@GgCat-1
@@ -40,7 +39,6 @@ AND,((URL-REGEX, "^http:\/\/.+\/amdc\/mobileDispatch"), (USER-AGENT, "AMapiPhone
 ^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/remark\/satisfactionConf reject-dict
 ^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request reject-dict
 ^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/feedback\/get_card_questions reject-dict
-^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource response-body-json-jq 'del(.data.banner, .data.popup)'
 # > 我的页面精简@GgCat-1
 ^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? response-body-json-jq '.data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][])))'
 
@@ -61,4 +59,4 @@ response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/info_bff\/tradeUnionPo
 response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/faas\/amap-navigation\/(main-page|api-config)|^https:\/\/m5(-x)?\.amap\.com\/ws\/(shield\/frogserver\/aocs\/updatable|msgbox\/pull)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="首页卡片精简", timeout=10, requires_body=true
 
 [MitM]
-hostname = m5.amap.com, m5-x.amap.com, fp.amap.com, amap-aos-info-nogw.amap.com, m5-zb.amap.com, info.amap.com, ai.amap.com, render.amap.com
+hostname = m5.amap.com, m5-x.amap.com, amap-aos-info-nogw.amap.com, m5-zb.amap.com, info.amap.com, ai.amap.com, render.amap.com

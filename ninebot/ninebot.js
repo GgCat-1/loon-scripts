@@ -1,10 +1,10 @@
 // 九号出行自动签到 for Loon
-// 接口: cn-cbu-gateway.ninebot.cn/app-api/api/user-sign/v2/*
+// 接口: cn-cbu-gateway.ninebot.cn/portal/api/user-sign/v2/*
 // 请求体为加密字段 a，无法本地生成；捕获模式保存状态/签到两个接口的
 // 白名单请求头与原始请求体，签到模式原样重放。凭证只存本地，日志不打原文。
 
 const KEY = "ninebot_sign_state_v1";
-const BASE = "https://cn-cbu-gateway.ninebot.cn/app-api/api/user-sign/v2";
+const BASE = "https://cn-cbu-gateway.ninebot.cn/portal/api/user-sign/v2";
 const HEADER_WHITELIST = [
   "access-token", "access_token", "device-id", "authorization",
   "content-type", "user-agent", "app-version", "platform", "language"

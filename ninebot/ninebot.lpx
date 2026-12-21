@@ -1,0 +1,27 @@
+#!name = 九号出行自动签到
+#!desc = 打开九号出行 App 签到页自动捕获令牌与签到请求（首次需手动签到一次），每天 08:05 自动签到、13:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证只存本地、不会出现在通知里；失效时重新打开签到页即可重新捕获。需开启 MITM 并信任证书。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-21
+#!tag = 签到, 九号出行
+
+[Argument]
+arg1 = switch,true,tag=定时签到
+arg2 = switch,true,tag=捕获凭证
+arg3 = input,"5 8 * * *",tag=签到时间
+arg4 = input,"5 13 * * *",tag=补签时间
+
+[Script]
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.cn\/app-api\/api\/user-sign\/v2\/(my-page\/status|sign)(\?|$)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221a") with enable=${arg2}, tag="九号出行获取凭证", timeout=10, requires_body=true
+# > 定时任务@GgCat-1
+cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221a") with enable=${arg1}, tag="九号出行签到", timeout=300
+cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221a") with enable=${arg1}, tag="九号出行补签", timeout=300
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221a", {mode: "manual"}) with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot/ninebot.js?v=20261221a", {mode: "check"}) with tag="九号出行凭证检查", img_url="key.system", timeout=10
+
+[MitM]
+hostname = cn-cbu-gateway.ninebot.cn

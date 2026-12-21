@@ -47,16 +47,16 @@ response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/scene\/recomme
 
 [Script]
 # > 打车页面图标菜单@GgCat-1
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="打车页面图标菜单", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261221c") with tag="打车页面图标菜单", timeout=10, requires_body=true
 # > 搜索目的地详情广告@GgCat-1
-response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search\/poi\/detail/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="搜索目的地详情广告", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search\/poi\/detail/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261221c") with tag="搜索目的地详情广告", timeout=10, requires_body=true
 # > 搜索结果列表广告@GgCat-1
-response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/search_poi\/search\/sp/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="搜索结果列表广告", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/shield\/search_poi\/search\/sp/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261221c") with tag="搜索结果列表广告", timeout=10, requires_body=true
 # > 酒店页面广告@GgCat-1
-response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/info_bff\/tradeUnionPortal/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="酒店页面广告", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/info_bff\/tradeUnionPortal/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261221c") with tag="酒店页面广告", timeout=10, requires_body=true
 
 # > 首页卡片精简@GgCat-1
-response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/faas\/amap-navigation\/(main-page|api-config)|^https:\/\/m5(-x)?\.amap\.com\/ws\/(shield\/frogserver\/aocs\/updatable|msgbox\/pull)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261220g") with tag="首页卡片精简", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/m5(-x)?\.amap\.com\/ws\/faas\/amap-navigation\/(main-page|api-config)|^https:\/\/m5(-x)?\.amap\.com\/ws\/(shield\/frogserver\/aocs\/updatable|msgbox\/pull)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.js?v=20261221c") with tag="首页卡片精简", timeout=10, requires_body=true
 
 [MitM]
 hostname = m5.amap.com, m5-x.amap.com, amap-aos-info-nogw.amap.com, m5-zb.amap.com, info.amap.com, ai.amap.com, render.amap.com

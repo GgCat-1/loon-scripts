@@ -3,16 +3,6 @@
 @Name：拼多多打卡（自动获取 CK）
 @Author：TG@ZenMoFiShi
 @Version：1.0.0
-[rewrite_local]
-^https:\/\/m\.pinduoduo\.net\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.0.0
-^https:\/\/api\.pinduoduo\.com\/api\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.0.0
-^https:\/\/mobile\.yangkeduo\.com\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.0.0
-
-[task_local]
-18 8 * * * https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.0.0, tag=拼多多打卡, require-devices=18784FD7C73A, enabled=true
-
-[MITM]
-hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
 */
 
 const PDD_NAME = "拼多多打卡";

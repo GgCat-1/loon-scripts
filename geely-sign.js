@@ -392,6 +392,7 @@ async function getEnergy(cred, appVersion) {
   });
   if (res.code === "success" && res.data && res.data.total !== undefined) {
     const total = parseFloat(res.data.total);
+    if (!isFinite(total)) return "";
     const prev = readJSON(ENERGY_KEY);
     let delta = "";
     if (prev && typeof prev.total === "number" && prev.date !== todayStr()) {

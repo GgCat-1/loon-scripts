@@ -17,14 +17,14 @@ arg5 = input,"10 21 * * *",tag=晚间补签
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/app\.geely\.com\/(my\/getActionPost|api\/v1\/userSign\/[^\/]+|api\/v1\/growthSystem\/energyBody\/summary|api\/v1\/point\/available)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with enable=${arg2}, tag="吉利汽车获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/app\.geely\.com\/(my\/getActionPost|api\/v1\/userSign\/[^\/]+|api\/v1\/growthSystem\/energyBody\/summary|api\/v1\/point\/available)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with enable=${arg2}, tag="吉利汽车获取凭证", timeout=10
 # > 定时任务@GgCat-1
-cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with enable=${arg1}, tag="吉利汽车签到", timeout=300
-cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with enable=${arg1}, tag="吉利汽车补签", timeout=300
-cron ${arg5} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with enable=${arg1}, tag="吉利汽车晚间补签", timeout=300
+cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with enable=${arg1}, tag="吉利汽车签到", timeout=300
+cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with enable=${arg1}, tag="吉利汽车补签", timeout=300
+cron ${arg5} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with enable=${arg1}, tag="吉利汽车晚间补签", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with tag="吉利汽车签到（手动测试）", img_url="checkmark.circle.system", timeout=180
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221b") with tag="吉利汽车凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with tag="吉利汽车签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261221c") with tag="吉利汽车凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = app.geely.com

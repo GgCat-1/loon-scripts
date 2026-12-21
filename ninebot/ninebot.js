@@ -152,7 +152,17 @@ function check() {
 }
 
 // ---------- 入口 ----------
-const arg = typeof $argument !== "undefined" && $argument ? $argument : {};
+let arg = {};
+if (typeof $argument === "object" && $argument) arg = $argument;
+else if (typeof $argument === "string" && $argument) {
+  try { arg = JSON.parse($argument); } catch (e) {
+    $argument.split(",").forEach(pair => {
+      const i = pair.indexOf("=");
+      if (i > 0) arg[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
+    });
+  }
+}
+log("entry mode=" + (arg.mode || "cron") + " hasRequest=" + (typeof $request !== "undefined" && !!($request && $request.url)));
 if (typeof $request !== "undefined" && $request && $request.url) {
   capture();
 } else if (arg.mode === "check") {

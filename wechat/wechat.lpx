@@ -257,6 +257,9 @@ response if ${url} ~= /^https:\/\/passenger\.t3go\.cn\/(solution\-|common\-)?(pa
 response if ${url} ~= /^https:\/\/newton\.gumingnc\.com\/newton-buyer\/newton\/buyer\/(ump|touch|external\/front)/i then response.json.jq(".data = []")
 
 [Script]
+# > 特来电广告定位（临时，只打印字段名）
+response if ${url} ~= /^https:\/\/sg[a-z0-9]*\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-(GetConfigRelease|GetCityChangedResources)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/scripts/teld-debug.js?v=20261221a") with tag="特来电广告定位", timeout=10, requires_body=true
+
 # --- 点单/出行/生活类小程序脚本 ---
 response if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/catering\/design\/homePage-Config/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/scripts/kff.js?v=20261221a") with tag="企迈点单系统去广告", requires_body=true, timeout=10
 

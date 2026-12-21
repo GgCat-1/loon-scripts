@@ -108,6 +108,18 @@ function pddCaptureRequest(req) {
     // 只保存打卡必需的 Cookie 项，其余一律不落盘；旧版本多存的项一并清理
     const PDD_COOKIE_KEYS = ["PDDAccessToken", "pdd_user_id", "pdd_user_uin"];
     const cookieMap = pddParseCookie(pddHeader(headers, "cookie"));
+    // 换账号防护：本次请求带来新 token 时，先清空旧 uid/uin/anti-token，
+    // 只用本次请求携带的字段重建，避免新 token 配旧 uid 的混合凭证
+    const incomingToken = pddHeader(headers, "accesstoken").trim() || cookieMap.PDDAccessToken || "";
+    if (incomingToken && oldToken && incomingToken !== oldToken) {
+        st.uid = "";
+        st.uin = "";
+        st.antiToken = "";
+        delete st.cookies.pdd_user_id;
+        delete st.cookies.pdd_user_uin;
+        dirty = true;
+        pddLog("检测到 token 变化，已清空旧 uid/uin/anti-token 待重建");
+    }
     const keptCookies = {};
     PDD_COOKIE_KEYS.forEach(k => { if (cookieMap[k]) keptCookies[k] = cookieMap[k]; });
     if (Object.keys(keptCookies).length && pddMergeCookies(st.cookies, keptCookies)) dirty = true;
@@ -126,7 +138,7 @@ function pddCaptureRequest(req) {
             st.cookies.PDDAccessToken = hdrToken;
             dirty = true;
         }
-    } else if (!oldToken && web.PDDAccessToken) {
+    } else if (web.PDDAccessToken && web.PDDAccessToken !== oldToken) {
         st.token = web.PDDAccessToken;
         dirty = true;
     }
@@ -417,6 +429,16 @@ async function pddCron() {
         if (again.json && again.json.success !== false && !pddIsAuthFail(again.json)) after = pddAnalyzeIndex(again.json);
     } catch (e) {
         pddLog("复查失败：" + pddError(e));
+    }
+
+    // 成功判定收紧：复查状态为 signed，或签到响应有明确成功字段（success===true 且带 result/toast）才算成功；
+    // 空对象/无明确字段不算，不写已签到，留给补打任务重试
+    const explicitOk = signRes.json.success === true && (!!toast || Object.keys(signResult).length > 0);
+    if (after.state !== "signed" && !explicitOk) {
+        st.failStreak = (st.failStreak || 0) + 1;
+        pddSave(st);
+        pddNotify("打卡结果未确认", "签到接口未返回明确成功结果，补打任务会再试一次" + (st.failStreak >= 2 ? "\n已连续失败 " + st.failStreak + " 次，请打开拼多多打卡页刷新 CK" : ""));
+        return;
     }
 
     const lines = [];

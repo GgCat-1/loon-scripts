@@ -13,9 +13,14 @@
     }
     if (!url) return $done({});
     url = url.replace(/&amp;/g, "&");
+    var host = (url.match(/^[a-z][a-z0-9+.-]*:\/\/([^\/?#]+)/i) || [])[1] || "";
+    if (!/^https?:\/\//i.test(url)) {
+      $notification.post("微信外部链接", "非网页链接，点击确认打开", host || "未知来源", { openUrl: url });
+      return $done({});
+    }
     if (/alipay\.com/.test(url)) {
       var scheme = "alipays://platformapi/startapp?appId=20000067&url=" + encodeURIComponent(url);
-      $notification.post("微信外部链接", "支付宝链接，点击跳转", url, { openUrl: scheme });
+      $notification.post("微信外部链接", "支付宝链接，点击跳转", host, { openUrl: scheme });
       return $done({});
     }
     $done({ status: 302, headers: { Location: url } });

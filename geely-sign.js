@@ -636,25 +636,41 @@ async function runCheckin() {
     // 成功或今日已签到：记录日期，13:10 的补签任务会自动跳过
     $persistentStore.write(today, LAST_SIGN_KEY);
 
-    const extra = await Promise.all([
-      getSignMsg(cred, appVersion).catch(() => ""),
-      getEnergy(cred, appVersion).catch(() => ""),
-    ]);
+    // 成功后阶段纳入预算：并行查询最长约 20s，取消点赞最长约 43s（含等 3s）。
+    // 预算不足时先发成功通知（保证不被 timeout 杀掉丢通知），再量力取消点赞。
+    let extra = [];
+    let notified = false;
+    const sendSuccessNotify = () => {
+      if (notified || CONFIG.notify === 0) return;
+      notified = true;
+      notify("", ["签到：" + message, likeLine].concat(extra.filter(Boolean)).join("\n"));
+    };
+    if (timeLeftMs() > 70000) {
+      extra = await Promise.all([
+        getSignMsg(cred, appVersion).catch(() => ""),
+        getEnergy(cred, appVersion).catch(() => ""),
+      ]);
+    } else {
+      log("剩余预算不足，跳过签到后查询，先发成功通知");
+      sendSuccessNotify();
+    }
 
     if (likedSourceId) {
-      try {
-        await new Promise((r) => setTimeout(r, 3000));
-        const unlikeRes = await likeArticle(cred, appVersion, false, likedSourceId);
-        likeLine += unlikeRes.ok ? "（已取消）" : "（取消失败）";
-      } catch (e) {
-        likeLine += "（取消异常）";
-        log("取消点赞异常: " + (e && e.message ? e.message : e));
+      if (timeLeftMs() > 45000) {
+        try {
+          await new Promise((r) => setTimeout(r, 3000));
+          const unlikeRes = await likeArticle(cred, appVersion, false, likedSourceId);
+          likeLine += unlikeRes.ok ? "（已取消）" : "（取消失败）";
+        } catch (e) {
+          likeLine += "（取消异常）";
+          log("取消点赞异常: " + (e && e.message ? e.message : e));
+        }
+      } else {
+        likeLine += "（预算不足，未取消）";
+        log("剩余预算不足，跳过取消点赞");
       }
     }
-    const lines = ["签到：" + message, likeLine].concat(extra.filter(Boolean));
-    if (CONFIG.notify !== 0) {
-      notify("", lines.join("\n"));
-    }
+    sendSuccessNotify();
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     log("签到异常: " + msg);

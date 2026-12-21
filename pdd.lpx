@@ -16,13 +16,13 @@ arg4 = input,"10 13 * * *",tag=补打时间
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/|api\.pinduoduo\.com\/api\/|mobile\.yangkeduo\.com\/)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg2}, tag="拼多多获取CK", timeout=10
+request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/|api\.pinduoduo\.com\/api\/|mobile\.yangkeduo\.com\/)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221b") with enable=${arg2}, tag="拼多多获取CK", timeout=10
 # > 定时任务@GgCat-1
-cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg1}, tag="拼多多打卡", timeout=300
-cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with enable=${arg1}, tag="拼多多补打", timeout=300
+cron ${arg3} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221b") with enable=${arg1}, tag="拼多多打卡", timeout=300
+cron ${arg4} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221b") with enable=${arg1}, tag="拼多多补打", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221a") with tag="拼多多凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221b") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221b") with tag="拼多多凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

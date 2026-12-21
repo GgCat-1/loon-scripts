@@ -13,7 +13,7 @@ arg1 = switch,true,tag=外部链接解锁,desc=解析拦截页并跳转原始链
 
 [Script]
 # > 微信外部链接解锁@GgCat-1
-response if ${url} ~= /^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.js?v=20261220") with tag="微信外部链接解锁", requires_body=true, enable=${arg1}
+response if ${url} ~= /^https:\/\/(weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-unlock/wechat-unlock.js?v=20261221b") with tag="微信外部链接解锁", requires_body=true, enable=${arg1}
 
 [MitM]
 hostname = weixin110.qq.com, security.wechat.com

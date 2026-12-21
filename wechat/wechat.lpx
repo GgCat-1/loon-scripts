@@ -26,7 +26,7 @@ DOMAIN, wxsnsdythumb.wxs.qq.com, REJECT,enable=${arg1}
 # 收钱吧广告域名（整域名，可能误伤其支付页素材）
 DOMAIN, ads-shopping.shouqianba.com, REJECT,enable=${arg1}
 
-# 猫眼广告域名（整域名，下方另有接口级规则）
+# 猫眼广告域名（整域名）
 DOMAIN, ad.maoyan.com, REJECT,enable=${arg1}
 
 # 停车类广告域名（整域名，可能误伤停车缴费页素材）
@@ -192,7 +192,6 @@ request if ${url} ~= /^https:\/\/passenger\.t3go\.cn\/passenger-activity-api\/no
 request if ${url} ~= /^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/tripAds/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent/i then reject_dict(200)
 
-request if ${url} ~= /^https:\/\/ad\.maoyan\.com\/api\/position\/detail/i then reject_dict(200)
 # 高误伤：猫眼赛事列表接口，可能影响赛事页面
 request if ${arg2} == true && ${url} ~= /^https:\/\/wx\.maoyan\.com\/maoyansh\/api\/mobile\/(hotMatchList|eSportsIps)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/vod-movie\.maoyan\.com\/vod\/video\/onlineMovies\.json/i then reject_dict(200)

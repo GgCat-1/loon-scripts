@@ -27,6 +27,9 @@ response if ${url} ~= /^https:\/\/sg[a-z0-9]*\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SI
 
 # > 微快递开屏广告配置@GgCat-1（reject_dict 空配置，避免 404 触发微信原生广告兜底；2026-12-22 抓包实测 404 时仍弹开屏）
 request if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\//i then reject_dict(200)
+# > 微快递 VIP 状态（原生开屏广告按 isVip 决定是否展示，改写为 VIP 跳过；绑高误伤开关，功能异常时关闭）
+response if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/v1\/WeApp\/courierIsVip/i then response.json.jq("if (.data|type)==\"object\" then .data.isVip=true | .data.isSVip=true else . end")
+response if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_wkd\/v1\/WeApp\/checkMobileIsBlockAdvertisements/i then response.json.jq("if (.data|type)==\"object\" then .data.ad=1 else . end")
 
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/catering\/advertising\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert-reach/i then reject(404)

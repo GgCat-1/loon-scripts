@@ -62,7 +62,7 @@ function capture() {
   });
   const authorization = lower["authorization"] || "";
   const deviceId =
-    lower["device_id"] || lower["deviceid"] || lower["device-id"] || "";
+    lower["device_id"] || lower["deviceid"] || lower["device-id"] || lower["uid"] || "";
   if (!authorization || !deviceId) {
     done({});
     return;

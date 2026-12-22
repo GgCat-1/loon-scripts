@@ -21,14 +21,14 @@ eveningCron = input,"5 21 * * *",tag=晚间补签
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.com\/(portal\/api\/user-sign\/v2\/(status|sign|calendar)|app-api\/api\/user-sign\/v2\/my-page\/status)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with enable=${captureToken}, tag="九号出行获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.com\/(portal\/api\/user-sign\/v2\/(status|sign|calendar)|app-api\/api\/user-sign\/v2\/my-page\/status)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with enable=${captureToken}, tag="九号出行获取凭证", timeout=10
 # > 定时任务@GgCat-1
-cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with enable=${autoSign}, tag="九号出行签到", timeout=120
-cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with enable=${autoSign}, tag="九号出行补签", timeout=120
-cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with enable=${autoSign}, tag="九号出行晚间补签", timeout=120
+cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with enable=${autoSign}, tag="九号出行签到", timeout=120
+cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with enable=${autoSign}, tag="九号出行补签", timeout=120
+cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with enable=${autoSign}, tag="九号出行晚间补签", timeout=120
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=60
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222c") with tag="九号出行凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=60
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222d") with tag="九号出行凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = cn-cbu-gateway.ninebot.com

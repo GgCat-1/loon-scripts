@@ -25,8 +25,8 @@ request if ${adMaterialDomain} == true && ${url} ~= /^https?:\/\/[a-z0-9-]+\.wxs
 # > 特来电首页弹窗/横幅广告位（CMS-GetAppAd，清空 data）
 response if ${url} ~= /^https:\/\/sg[a-z0-9]*\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetAppAd/i then response.json.jq("if (.data|type)==\"array\" then .data=[] elif (.data|type)==\"object\" then .data={} else . end")
 
-# > 微快递开屏广告配置@GgCat-1
-request if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\//i then reject(404)
+# > 微快递开屏广告配置@GgCat-1（reject_dict 空配置，避免 404 触发微信原生广告兜底；2026-12-22 抓包实测 404 时仍弹开屏）
+request if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\//i then reject_dict(200)
 
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/catering\/advertising\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/webapi\.qmai\.cn\/web\/cmk-center\/marketing\/canvas\/advert-reach/i then reject(404)

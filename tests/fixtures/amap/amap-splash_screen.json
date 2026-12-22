@@ -1,0 +1,192 @@
+{
+ "result": "true",
+ "code": "1",
+ "message": "Successful.",
+ "version": "1.0",
+ "timestamp": "<redacted-phone>",
+ "data": {
+  "ad": [
+   {
+    "aid": "58252373",
+    "creative": [
+     {
+      "cid": "<redacted-phone>",
+      "click": [
+       "<url>"
+      ],
+      "download": [],
+      "end_time": 1798214400,
+      "event": "",
+      "front_display": 0,
+      "impression": [
+       "<url>"
+      ],
+      "is_serialized": false,
+      "lba_extra": {
+       "external_info": {
+        "report_info": "<redacted-phone>",
+        "session_id": "<redacted>"
+       }
+      },
+      "linkage_material": {
+       "actionUri": "amapuri://webview/amaponline?hide_title=0&hide_close=0&url=https%3A%2F%2Fu.alipay.cn%2F_37TisXQwVos%3Fis_trade_ad%3D1",
+       "badge": 2,
+       "body": "好车险 比出来 就上蚂蚁保",
+       "category": 12,
+       "deeplink_url": "<redacted-phone>",
+       "expiretime": 1798387199,
+       "id": "aos_MSGBOX:LBA:179628530467251b",
+       "is_ad": "1",
+       "kind": "1",
+       "lba_extra": {
+        "external_info": {
+         "ad_id": "<redacted-phone>",
+         "session_id": "<redacted>"
+        }
+       },
+       "material_type": 1,
+       "msgImgUrI": [
+        "<url>"
+       ],
+       "msgType": "1",
+       "operate": "0",
+       "priority": "103",
+       "reside": "1",
+       "showBody": "好车险 比出来 就上蚂蚁保",
+       "showType": 1,
+       "starttime": 1797350400,
+       "tag": "2",
+       "target_slot": "",
+       "third_click": [
+        "<url>"
+       ],
+       "third_impression": []
+      },
+      "media": {
+       "animation": "",
+       "button": {
+        "button_text": "向上滑动，开启详情",
+        "button_type": "1",
+        "is_speed_strict": "0",
+        "resource_url": "",
+        "shake_guide": "<redacted>",
+        "style": "7"
+       },
+       "button_text": "向上滑动，开启详情",
+       "button_type": "1",
+       "click_url_type": "0",
+       "click_zone": "0",
+       "control_flag": "1",
+       "creative_type": "static_image",
+       "deeplink_url": "<redacted-phone>",
+       "display_sound": "0",
+       "display_time": "5",
+       "display_type": "full",
+       "h5_url": "<url>",
+       "height": 2436,
+       "is_ad": "1",
+       "logo_type": "1",
+       "no_click": 0,
+       "padding": "",
+       "static_img_url": "<url>",
+       "video_url": "",
+       "width": 1125
+      },
+      "mid": "<redacted-phone>",
+      "schema_display": 0,
+      "speed_control": 1,
+      "speed_threshold": 10,
+      "start_time": 1798128000,
+      "sync_tag": 0
+     }
+    ],
+    "set": {
+     "atype": 9,
+     "setting": {
+      "display_time": 5,
+      "enable_click": 1,
+      "enable_skip": 0
+     }
+    }
+   },
+   {
+    "aid": "58252373",
+    "creative": [
+     {
+      "cid": "988740117_85236195667",
+      "click": [
+       "<redacted-phone>",
+       "<redacted-phone>",
+       "<redacted-phone>"
+      ],
+      "download": [],
+      "end_time": 1798041600,
+      "event": "",
+      "front_display": 0,
+      "impression": [
+       "<redacted-phone>",
+       "<url>",
+       "<redacted-phone>",
+       "<url>"
+      ],
+      "is_serialized": false,
+      "lba_extra": {
+       "external_info": {
+        "report_info": "<redacted-phone>",
+        "session_id": "<redacted>"
+       }
+      },
+      "media": {
+       "animation": "zoom",
+       "button": {
+        "button_text": "",
+        "button_type": "1",
+        "resource_url": "",
+        "shake_guide": "<redacted>",
+        "shake_tip": "<redacted>",
+        "style": "9"
+       },
+       "button_text": "",
+       "button_type": "1",
+       "click_url_type": "0",
+       "click_zone": "0",
+       "control_flag": "1",
+       "creative_type": "video",
+       "display_sound": "0",
+       "display_time": "5",
+       "display_type": "full",
+       "h5_url": "<redacted-phone>",
+       "height": 2436,
+       "is_ad": "1",
+       "logo_type": "1",
+       "no_click": 0,
+       "padding": "",
+       "static_img_url": "<url>",
+       "universal_url": "<redacted-phone>",
+       "video_url": "<url>",
+       "width": 1126
+      },
+      "mid": "<redacted-phone>",
+      "schema_display": 0,
+      "speed_control": 1,
+      "speed_threshold": 10,
+      "start_time": 1797955200,
+      "sync_tag": 0
+     }
+    ],
+    "set": {
+     "atype": 9,
+     "setting": {
+      "display_time": 5,
+      "enable_click": 1,
+      "enable_skip": 0
+     }
+    }
+   }
+  ],
+  "errcode": "1",
+  "extdata": "",
+  "session_id": "<redacted>",
+  "status": "ok"
+ }
+}

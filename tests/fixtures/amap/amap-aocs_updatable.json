@@ -1,0 +1,19 @@
+{
+ "result": true,
+ "code": 1,
+ "data": {
+  "mobile_sciexp": {
+   "status": 2,
+   "version": "",
+   "value": ""
+  },
+  "_user_profile_": {
+   "status": 3,
+   "version": "",
+   "value": ""
+  }
+ },
+ "message": "Successful.",
+ "version": "1.0",
+ "timestamp": 1797969002596
+}

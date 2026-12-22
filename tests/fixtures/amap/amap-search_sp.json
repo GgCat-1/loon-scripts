@@ -1,0 +1,313 @@
+{
+ "code": 1,
+ "data": {
+  "list_data": {
+   "header": [],
+   "content": [
+    {
+     "poi": {
+      "id": "B0MB97UMB1",
+      "name": "<redacted>",
+      "longitude": "<redacted>",
+      "latitude": "<redacted>",
+      "industry": "hotel",
+      "typecode": "100000",
+      "adcode": "350582",
+      "citycode": "0595",
+      "parent": "",
+      "childtype": "",
+      "address": "<redacted>",
+      "cname": "<redacted>",
+      "opentime": "",
+      "distance": "542.19",
+      "entrances": [
+       {
+        "longitude": "<redacted>",
+        "latitude": "<redacted>"
+       }
+      ],
+      "t_tag": "酒店",
+      "end_poi_extension": "1",
+      "f_nona": "",
+      "towards_angle": "",
+      "parent_name": "<redacted>",
+      "distance_display": "542米",
+      "recommend_flag": "0",
+      "trace_type": "sp",
+      "his_mark": "",
+      "item_info": {
+       "business": "hotel",
+       "gsid": "<redacted-long>",
+       "industry": "hotel",
+       "testid": "<redacted-long>",
+       "t_tag": "酒店",
+       "tips_rec": {
+        "tips_rec_flag": 0,
+        "around_search_score": 0,
+        "back_params": {
+         "poiid": "B0MB97UMB1",
+         "typecode": "100000",
+         "industry": "",
+         "t_tag": "酒店"
+        }
+       },
+       "is_tel_ad": "0",
+       "is_ad": "0",
+       "ad_scene": "tips",
+       "sug_keywords": "",
+       "lgb_urp_score": ""
+      },
+      "average_cost": "",
+      "tag_display_std": "酒店",
+      "brandcode": "",
+      "service_tag": "",
+      "itype": "hotel",
+      "t_tag_class": "酒店",
+      "atag_cid": "621088",
+      "__trackInfo__": {
+       "module": "C3##SP##SP##10033##fd7d5",
+       "gsid": "<redacted-long>"
+      }
+     },
+     "card": {
+      "data": {
+       "img_info": {
+        "img_src": "<url>",
+        "icon_type": "orange",
+        "video_src": "",
+        "log_data": {
+         "log": {
+          "show": {
+           "spm": "amap.P00777.0.D026",
+           "params": {
+            "poiid": "B0MB97UMB1"
+           }
+          },
+          "click": {
+           "spm": "amap.P00777.0.D025",
+           "params": {
+            "poiid": "B0MB97UMB1"
+           }
+          }
+         }
+        }
+       },
+       "basic_info": {
+        "name": "<redacted>",
+        "name_style": {
+         "max_line_nums": 2
+        },
+        "score_tag": "",
+        "review_total": "",
+        "address_info": {
+         "address": "<redacted>",
+         "distance": [
+          "距你542米"
+         ],
+         "theme_type": "black"
+        },
+        "eta_info": {
+         "is_open": true,
+         "coordinate_info": {
+          "start_x": "118.496511",
+          "start_y": "24.8338",
+          "start_adcode": "350500",
+          "end_x": "118.501519",
+          "end_y": "24.832049",
+          "end_adcode": "350582",
+          "distance": 542.1899999999999,
+          "city_center_distance": 8140.07,
+          "is_local": true,
+          "is_nearby": false,
+          "e_type": "foot",
+          "centerpoi_extra_params": "{\"centerpoi_name\":\"\"}"
+         },
+         "landmark_info": {
+          "pcdr": {
+           "commonAddress": "<redacted>",
+           "pname": "<redacted>",
+           "cname": "<redacted>"
+          },
+          "business_area": "",
+          "city_center": {
+           "name": "<redacted>",
+           "x": "118.577338",
+           "y": "24.807322"
+          }
+         },
+         "eta_list": []
+        },
+        "address_line": 0,
+        "name_tags": [],
+        "poi_tags": [],
+        "poi_tags_style": {
+         "max_line_nums": 1
+        },
+        "notice_info": [],
+        "is_overbooked": false
+       },
+       "is_delete": false
+      },
+      "card_id": "TipsBaseInfoComprehensive"
+     },
+     "extra": {
+      "item_info": {
+       "id": "B0MB97UMB1",
+       "business": "",
+       "gsid": "<redacted-long>",
+       "contentID": "",
+       "rankinglist": "0",
+       "hot": "0",
+       "sellingpoint": "0",
+       "has_product": "0",
+       "product_type": "",
+       "has_gift": "0"
+      }
+     },
+     "regions": {
+      "poi_decorate": [
+       "cpt_decorate"
+      ],
+      "poi_content": [
+       "card",
+       "hookInfo"
+      ]
+     },
+     "item_type": "poi",
+     "item_sub_type": "normal",
+     "req_meta": {
+      "operation": {
+       "type": "1",
+       "params": {
+        "t_tag2": "酒店",
+        "coupon_new_req": "1",
+        "adcode": "350582",
+        "industry": "",
+        "user_loc": "118.496511,24.8338",
+        "typecode": "100000",
+        "hotel_coupon_flag": 0,
+        "x": "118.501519",
+        "y": "24.832049",
+        "from": "tips",
+        "testid": "<redacted-long>",
+        "poiid": "B0MB97UMB1",
+        "superid": "a_02_07",
+        "goods_type": "2",
+        "sp_gsid": "<redacted-long>"
+       }
+      },
+      "is_structured_detail": "1",
+      "is_mini_detail": "1",
+      "is_mini_low_detail": "0",
+      "need_remove_half": false,
+      "tips_map_to_detail": "<redacted>"
+     },
+     "bottom": {
+      "taxi_button": 1,
+      "bottombar_button": {
+       "around": {
+        "key": "around",
+        "bubble_text": "发现周边美食景点"
+       },
+       "collect": {
+        "noticeTips": {
+         "text": "开启消息通知 酒店优惠不错过",
+         "fatigue": {
+          "key": "collectTipsBar/hotel",
+          "times": "1",
+          "recentDay": "7"
+         }
+        }
+       }
+      }
+     },
+     "tips_operation_info": {}
+    }
+   ],
+   "meta": {
+    "vision": {
+     "zoom": {
+      "scale": 15,
+      "center_x": "118.501519",
+      "center_y": "24.832049"
+     }
+    },
+    "hotel_scenic_membership_type": "<redacted>",
+    "has_ad_dynamic_texture": false,
+    "poi_associated_rec": "1",
+    "log_data": {}
+   }
+  },
+  "dm_res": {},
+  "meta": {
+   "gsid": "<redacted-long>",
+   "intent": "search_poi",
+   "city": "350582",
+   "new_list_switch": "1",
+   "back_gsid": "<redacted-long>",
+   "superid": "a_02_07",
+   "search_flow": "new",
+   "jumpPage": "tips",
+   "is_structured": "1",
+   "immersive_pic": {
+    "is_immersive_pic": 1,
+    "fatigure": 2
+   },
+   "is_mini_list": "0",
+   "strong_comprehensive_rec": "0",
+   "city_page": 0,
+   "query_adcode_name": "<redacted>"
+  },
+  "modules": [
+   "card_list"
+  ],
+  "lqii": {
+   "search_vision_from": "",
+   "codepoint": 0,
+   "vmap_point_type": "overlay",
+   "is_user_city": "1",
+   "move_map_search": {
+    "level_change": 1,
+    "screen_distance": 0.25
+   },
+   "trace_info": {
+    "sp": {
+     "detail_info": {
+      "global_gsid": "<redacted-long>",
+      "keywords": "%E5%90%8E%E5%B1%B1%E5%AE%AB%E5%B1%B1%E5%BA%8468%E5%8F%B7",
+      "module": "sp",
+      "testid": "<redacted-long>",
+      "query_type": "IDQ",
+      "super_id": "a_02_07"
+     }
+    }
+   },
+   "show_hand_drawing": 0,
+   "back_gsid": "<redacted-long>",
+   "total": "1",
+   "QUERYTYPE": "5",
+   "poi_associated_rec": "1",
+   "back_poiids": "B0MB97UMB1",
+   "is_new_sug_input": 1,
+   "testid": "<redacted-long>",
+   "is_view_city": "1",
+   "view_region": "118.498725056,24.836100219,118.504312944,24.827997781",
+   "is_current_city": "1",
+   "query_type": "IDQ",
+   "suggestion_view": 0,
+   "vision": {
+    "zoom": {
+     "scale": 15,
+     "center_x": "118.501519",
+     "center_y": "24.832049"
+    }
+   },
+   "target_view_city": "泉州市",
+   "vmap_point_max_count": 20,
+   "gsid": "<redacted-long>",
+   "superid": "a_02_07"
+  }
+ },
+ "flow_id": "<redacted>",
+ "ip": "<redacted>"
+}

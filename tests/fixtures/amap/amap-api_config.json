@@ -1,0 +1,15 @@
+{
+ "code": "1",
+ "version": "aone",
+ "timestamp": 1797969001797,
+ "srvUnit": "CENTER_UNIT.unshyun",
+ "srvEnv": "prod",
+ "message": "success",
+ "result": true,
+ "data": {
+  "p_api": {
+   "ver": "20200908",
+   "fassInfo": "<redacted-long>"
+  }
+ }
+}

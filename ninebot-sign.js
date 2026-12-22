@@ -33,6 +33,7 @@ function done(result) {
 }
 
 function notify(subtitle, body) {
+  console.log(`[九号出行签到] ${subtitle || ""} ${body || ""}`);
   $notification.post("九号出行签到", subtitle || "", body || "");
 }
 

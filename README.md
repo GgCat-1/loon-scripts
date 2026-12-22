@@ -48,7 +48,7 @@
 - 插件：[wechat/wechat.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/wechat.lpx)
 - 脚本：wechat/scripts/
 - 功能：常用微信小程序开屏/弹窗/横幅去广告（微快递、茶颜悦色、CoCo、一点点、古茗、罗森、全家、EMS、T3 出行等）。2 项开关可调，功能异常时关对应开关恢复。需开启 MITM 并信任证书。
-- 开关：`广告素材域名` 关闭后恢复微信/广点通广告素材域名（图片视频异常时关）；`高误伤规则` 关闭后恢复整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等小程序功能异常时关）。
+- 开关：`广告素材域名` 关闭后恢复微信/广点通广告素材域名与视频号/朋友圈 ads_svp 广告视频素材（图片视频异常时关）；`高误伤规则` 关闭后恢复整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等小程序功能异常时关）。
 
 ### 微信公众号去广告
 - 插件：[wechat-official/wechat-official.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-official/wechat-official.lpx)

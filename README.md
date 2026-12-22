@@ -16,6 +16,13 @@
 - 开关：`定时签到` 关闭后停止全部定时与补签；`捕获凭证` 关闭后不再更新 token（凭证失效后需重新打开）。
 - 凭证失效：通知提示凭证失效时，打开吉利汽车 App 任意页面触发重新捕获，再用插件页「凭证检查」确认。
 
+### 九号出行自动签到
+- 插件：[ninebot.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot.lpx)
+- 脚本：ninebot-sign.js
+- 功能：打开九号出行签到页自动捕获凭证，每天 08:05 自动签到、13:05 与 21:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证只存本地、不会出现在通知里；失效时重新打开签到页即可重新捕获。
+- 开关：`定时签到` 关闭后停止全部定时与补签；`捕获凭证` 关闭后不再更新凭证（失效后需重新打开）。
+- 凭证失效：通知提示凭证失效时，打开九号出行签到页触发重新捕获，再用插件页「凭证检查」确认。
+
 ### 拼多多百亿补贴会员打卡
 - 插件：[pdd.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.lpx)
 - 脚本：pdd.js

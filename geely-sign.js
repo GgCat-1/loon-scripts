@@ -155,6 +155,20 @@ function readJSON(key) {
 
 function captureToken() {
   try {
+    // 社区点赞走 api-gw-toc 网关，真实请求头约 4KB（脚本自拼约 1KB，
+    // 缺网关头时点赞 success 但不记账）。用户在 App 内点赞时把请求头
+    // 模板存下来，签到时原样复用、只刷新 ts/X-Data-Sign/token。
+    if ($request && /likeOrDisLike/.test($request.url || "")) {
+      const tpl = {};
+      Object.keys($request.headers || {}).forEach((k) => {
+        if (!/^(host|content-length|connection)$/i.test(k)) tpl[k] = $request.headers[k];
+      });
+      $persistentStore.write(
+        JSON.stringify({ headers: tpl, capturedAt: Date.now() }),
+        LIKE_TEMPLATE_KEY
+      );
+      log("已捕获社区点赞请求头模板（" + Object.keys(tpl).length + " 个头，内容不打印）");
+    }
     const headers = {};
     const raw = ($request && $request.headers) || {};
     Object.keys(raw).forEach((k) => {
@@ -415,7 +429,10 @@ async function getEnergy(cred, appVersion) {
 }
 
 
+const LIKE_TEMPLATE_KEY = "geely_like_template";
 const LIKE_ARTICLE_POOL = [
+  "2135709969553715200",
+  "2135699377463918592",
   "2133756609699209216",
   "2133025544659521536",
   "2133019861230698496",
@@ -436,9 +453,18 @@ async function likeOnce(cred, appVersion, flag, sourceId, domain) {
     cId: CID,
     sourceId: sourceId
   });
+  const tpl = domain.indexOf("api-gw-toc") !== -1 ? readJSON(LIKE_TEMPLATE_KEY) : null;
+  const tplHeaders = tpl && tpl.headers ? Object.assign({}, tpl.headers) : null;
+  if (tplHeaders) {
+    Object.keys(tplHeaders).forEach((k) => {
+      if (/^x-data-sign$/i.test(k)) tplHeaders[k] = sign;
+      else if (/^token$/i.test(k)) tplHeaders[k] = cred.token;
+      else if (/^devicesn$/i.test(k)) tplHeaders[k] = cred.devicesn;
+    });
+  }
   const res = await httpRequest({
     url: "https://" + domain + "/api/v2/like/likeOrDisLike/risk",
-    headers: {
+    headers: tplHeaders || {
       "X-Data-Sign": sign,
       appVersion: appVersion,
       deviceSN: cred.devicesn,
@@ -475,17 +501,23 @@ async function likeOnce(cred, appVersion, flag, sourceId, domain) {
 async function likeArticle(cred, appVersion, flag, fixedSourceId) {
   const dayIndex = Math.floor(Date.now() / 86400000);
   const sourceId = fixedSourceId || LIKE_ARTICLE_POOL[dayIndex % LIKE_ARTICLE_POOL.length];
+  const hasTpl = !!(readJSON(LIKE_TEMPLATE_KEY) || {}).headers;
+  const domain = hasTpl ? "api-gw-toc.geely.com" : "app.geely.com";
   if (!flag) {
-    const r = await likeOnce(cred, appVersion, false, sourceId, "app.geely.com");
+    let r = await likeOnce(cred, appVersion, false, sourceId, domain);
+    if (!r.ok && hasTpl) r = await likeOnce(cred, appVersion, false, sourceId, "app.geely.com");
     return { ok: r.ok, sourceId, message: r.message };
   }
   // v4.1：先取消再重新点赞，确保不是已点赞幂等。注意 2026-12-23 真机
   // 实测：取消+重新点赞 app 域名均成功、等 5 秒后签到仍报「请先完成
   // 内容点赞」，社区网关域名无网关签名返回 401——根因不在幂等，疑似
   // 文章池文章失效或任务记账走带网关签名的社区请求，待抓包确认。
-  try { await likeOnce(cred, appVersion, false, sourceId, "app.geely.com"); } catch (e) { /* 取消失败不阻断 */ }
+  try { await likeOnce(cred, appVersion, false, sourceId, domain); } catch (e) { /* 取消失败不阻断 */ }
   await sleep(1500);
-  const app = await likeOnce(cred, appVersion, true, sourceId, "app.geely.com").catch(() => ({ ok: false, message: "app点赞异常" }));
+  let app = await likeOnce(cred, appVersion, true, sourceId, domain).catch(() => ({ ok: false, message: "点赞异常" }));
+  if (!app.ok && hasTpl) {
+    app = await likeOnce(cred, appVersion, true, sourceId, "app.geely.com").catch(() => app);
+  }
   return { ok: app.ok, sourceId, message: app.message };
 }
 

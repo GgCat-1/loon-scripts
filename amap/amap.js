@@ -2,6 +2,7 @@
 // 来源：ishowshu/qx script/amap-new.js（main 分支 2026-12-08 拉取）
 // 并入本仓库：2026-12-08；与拉取时原版一致，未做修改。MD5: 8626e7371b1a85babf25ae08daab5f0d
 //  2026-09-19
+// 2026-12-24 本仓库修改：搜索列表新结构 list_data 过滤（明确广告标记才删）
 //  树先生
 //  当前文件内容仅供个人学习和研究使用，若使用过程中发生任何问题概不负责
 
@@ -196,7 +197,24 @@ try {
           item => item?.card_id === "PoiCardUniversal"
         );
       }
-      
+            // 新结构（2026-12-23 fixture）：data.list_data.{header,content} + data.modules 字符串数组
+      // 只删明确广告标记条目（已知广告模块名或 item_type=ad/ads），其余保留防误伤
+      const adMark = /BrandBannerCard|CustomerServiceAdEntrances|PrecisionEntrances|CouponBanner|HeaderTipInfo|HeaderTipSection/i;
+      const isAdItem = (it) => {
+        if (!it || typeof it !== "object") return false;
+        if (/^(ad|ads)$/i.test(String(it.item_type || ""))) return true;
+        return adMark.test([it.item_sub_type, it.card?.card_id].filter(Boolean).join(" "));
+      };
+      if (Array.isArray(obj.data.list_data?.content)) {
+        obj.data.list_data.content = obj.data.list_data.content.filter(it => !isAdItem(it));
+      }
+      if (Array.isArray(obj.data.list_data?.header)) {
+        obj.data.list_data.header = obj.data.list_data.header.filter(it => !isAdItem(it));
+      }
+      if (Array.isArray(obj.data.modules)) {
+        obj.data.modules = obj.data.modules.filter(m => typeof m !== "string" || !adMark.test(m));
+      }
+
     }
   }
 

@@ -48,14 +48,14 @@
 ### 高德地图去广告
 - 插件：[amap/amap.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/amap/amap.lpx)
 - 脚本：amap/amap.js
-- 功能：移除开屏广告、首页/打车/导航/搜索推广，精简我的页面。无参数开关，功能异常时整体关闭插件恢复。需开启 MITM 并信任证书。
-- 开关：无参数开关；打车/导航/搜索功能异常时整体关闭本插件恢复。
+- 功能：移除开屏广告、首页/打车/导航/搜索推广，精简我的页面。4 项开关可调，功能异常时关对应开关恢复。需开启 MITM 并信任证书。
+- 开关：`开屏广告`/`搜索推广`/`首页与我的精简`/`打车导航酒店推广`，关闭任一开关恢复对应位置原内容。
 
 ### 微信小程序去广告
 - 插件：[wechat/wechat.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/wechat.lpx)
 - 脚本：wechat/scripts/
 - 功能：常用微信小程序开屏/弹窗/横幅去广告（微快递、茶颜悦色、CoCo、一点点、古茗、罗森、全家、EMS、T3 出行等）。2 项开关可调，功能异常时关对应开关恢复。需开启 MITM 并信任证书。
-- 开关：`广告素材域名` 关闭后恢复微信/广点通广告素材域名与视频号/朋友圈 ads_svp 广告视频素材（图片视频异常时关）；`高误伤规则` 关闭后恢复整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等小程序功能异常时关）。
+- 开关：`广告视频素材路径` 关闭后恢复 ads_svp 广告视频素材；整域名广告素材为规则层拦截免解密，不受开关控制，异常时整体关闭插件。`高误伤规则` 默认关闭（新装），开启后拦截整域名与功能接口（极兔/猫眼/货拉拉/中通等），对应小程序功能异常时关。
 
 ### 微信公众号去广告
 - 插件：[wechat-official/wechat-official.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat-official/wechat-official.lpx)
@@ -74,6 +74,12 @@
 - 脚本：wechat-unlock/wechat-unlock.js
 - 功能：跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。
 - 开关：`外部链接解锁` 关闭后恢复微信拦截中间页。
+
+## 更新说明（2026-12-24）
+
+- 微信小程序：整域名广告素材改规则层拦截免 MitM 解密（解密主机 102→93），高误伤规则默认关闭（新装）。
+- 拼多多：CK 捕获收窄到打卡页与代理/API 路径，不再全路径捕获。
+- 高德：搜索列表适配新结构 `list_data`（明确广告标记才删），新增 4 项功能开关。
 
 ## 更新说明（2026-12-23）
 

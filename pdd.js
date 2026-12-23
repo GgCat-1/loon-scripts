@@ -87,6 +87,8 @@ function pddNum(val, fallback) {
 
 function pddCaptureRequest(req) {
     const url = String((req && req.url) || "");
+    // 捕获范围收窄（2026-12-24）：只处理打卡页与代理/API 路径，其余请求不读不存
+    if (!/^https:\/\/(m\.pinduoduo\.net\/(proxy\/api\/|api\/|tandy_vase)|api\.pinduoduo\.com\/(api\/|proxy\/api\/)|mobile\.yangkeduo\.com\/(proxy\/api\/|api\/|tandy_vase))/i.test(url)) return;
     const headers = (req && req.headers) || {};
     const st = pddLoad();
     const isApiHost = /^https?:\/\/api\.pinduoduo\.com\//i.test(url);

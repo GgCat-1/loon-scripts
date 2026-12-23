@@ -6,17 +6,27 @@
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WeixinMiniPrograms.png
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-22
+#!date = 2026-12-24
 #!tag = 去广告, 微信小程序
 #!source = 0ef71341c29cbaa8588ec527cbb1bb687568750b505791fd4fec87aa9c36b405
 
 [Argument]
-adMaterialDomain = switch,true,tag=广告素材域名,desc=拦截微信/广点通广告素材域名，若图片或视频异常可关闭
-highRiskRules = switch,true,tag=高误伤规则,desc=整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等），对应小程序功能异常时关闭
+adMaterialDomain = switch,true,tag=广告视频素材路径,desc=拦截 ads_svp 广告视频素材路径；整域名广告素材已改规则拦截免解密，不受此开关控制，异常时整体关闭插件
+highRiskRules = switch,false,tag=高误伤规则,desc=整域名与功能接口拦截（极兔/猫眼/货拉拉/中通等），对应小程序功能异常时关闭
+
+[Rule]
+# --- 整域名广告素材：规则层拦截免 MitM 解密（2026-12-24 P0 缩减解密面；不受开关控制，异常时整体关闭插件）---
+DOMAIN,wxsnsad.tc.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,wxsnsdy.wxs.qq.com,REJECT
+DOMAIN,wxsmsdy.video.qq.com,REJECT
+DOMAIN,wxsnsdythumb.wxs.qq.com,REJECT
+DOMAIN,ads-shopping.shouqianba.com,REJECT
+DOMAIN,ad.maoyan.com,REJECT
+DOMAIN,e.jparking.cn,REJECT
+DOMAIN,osscdn-kbad.kuaidihelp.com,REJECT
 
 [Rewrite]
-# --- 广告素材域名（原 [Rule] 域名拦截，2026-12-22 真机实测 Rule 行尾 enable=${开关} 不生效，改走 Rewrite 使开关真正可控）---
-request if ${adMaterialDomain} == true && ${url} ~= /^https?:\/\/(wxsnsad\.tc\.qq\.com|([a-z0-9-]+\.)*gdt\.qq\.com|wxsnsdy\.wxs\.qq\.com|wxsmsdy\.video\.qq\.com|wxsnsdythumb\.wxs\.qq\.com|ads-shopping\.shouqianba\.com|ad\.maoyan\.com|e\.jparking\.cn)\//i then reject(404)
 
 # > 视频号/朋友圈广告视频素材（ads_svp 路径精准拦截，不影响文章图片；2026-12-22 抓包实测 wxsmw/wximg 域名后台预加载约 10MB）
 request if ${adMaterialDomain} == true && ${url} ~= /^https?:\/\/[a-z0-9-]+\.wxs\.qq\.com\/.*\/ads_svp_video/i then reject(404)
@@ -29,8 +39,7 @@ response if ${url} ~= /^https:\/\/sg[a-z0-9]*\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SI
 response if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\/sa/i then response.json.jq(".data=0")
 response if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\/getAdConfig/i then response.json.jq(".data=[]")
 request if ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_tbk\/v2\/AdConfig\/adStat/i then reject(404)
-# > 微快递广告图片 CDN（osscdn-kbad，2026-12-22 抓包发现）
-request if ${url} ~= /^https:\/\/osscdn-kbad\.kuaidihelp\.com\//i then reject(404)
+# > 微快递广告图片 CDN（osscdn-kbad）已改 [Rule] 整域名拦截免解密
 # > 微快递 VIP 状态（原生开屏广告按 isVip 决定是否展示，改写为 VIP 跳过；绑高误伤开关，功能异常时关闭）
 response if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/v1\/WeApp\/courierIsVip/i then response.json.jq("if (.data|type)==\"object\" then .data.isVip=true | .data.isSVip=true else . end")
 response if ${highRiskRules} == true && ${url} ~= /^https:\/\/api\.kuaidihelp\.com\/g_wkd\/v1\/WeApp\/checkMobileIsBlockAdvertisements/i then response.json.jq("if (.data|type)==\"object\" then .data.ad=1 else . end")
@@ -260,4 +269,4 @@ response if ${url} ~= /^https:\/\/ump\.ems\.com\.cn\/new-generation-extend\/redi
 response if ${url} ~= /^https:\/\/miniapp\.sexytea2013\.com\/cms\/slot\/queryByCodes\?codes=INDEX_TOP_BANNER/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/wechat/scripts/chayanyuese_remove_ads.js?v=20261221a") with tag="茶颜悦色去广告", requires_body=true, timeout=10
 
 [MitM]
-hostname=wxsnsad.tc.qq.com, *.gdt.qq.com, wxsnsdy.wxs.qq.com, wxsmsdy.video.qq.com, wxsnsdythumb.wxs.qq.com, wxsmw.wxs.qq.com, wximg.wxs.qq.com, ads-shopping.shouqianba.com, e.jparking.cn, 3pp.starbucks.com.cn, aag.enmonster.com, activity.yonghuivip.com, ad.maoyan.com, ad.xiaotucc.com, ads.ishansong.com, alittle-tea.oss-cn-shanghai.aliyuncs.com, api-fouth-mem.huazhu.com, api-marketing.zhinengxiyifang.cn, api.hellobike.com, api.hengdianfilm.com, api.kuaidihelp.com, osscdn-kbad.kuaidihelp.com, api.maoyan.com, api.mcd.cn, api.pinduoduo.com, api.prod.dj.mstand.cn, api.songguo7.com, api.yonghuivip.com, apiproxy.zuche.com, apis.alenable.com, app.95504.net, app.homeinns.com, applets.jtexpress.com.cn, appuser-static.huolala.cn, as.xiaojukeji.com, cappapi.alittle-tea.com, cbd-gateway-service-applets.hualala.com, ccmsupport-sz.tenpay.com, coco-com.e.verystar.net, creditcardapp.bankcomm.com, customer-app.sto.cn, daijia.kuaidadi.com, dock.tenchii.com, dsp.fcbox.com, file.dian.so, flow.dmall.com, fscdn.zto.com, gw-passenger-wap.01zhuanche.com, hdgateway.zto.com, htwkop.xiaojukeji.com, images.qmai.cn, lawsonapi.yorentown.com, m.ctrip.com, mapi.xiaotucc.com, mbmodule-openapi.paas.cmbchina.com, member.lxjchina.com.cn, miniapp.sexytea2013.com, minicap.caocaokeji.cn, minifm.maxxipoint.com, minipro.95504.net, miniprogram.ishansong.com, mkt-gateway.tuhu.cn, mobile-api.imlaidian.com, mxsa.mxbc.net, newton.gumingnc.com, passenger.t3go.cn, passengerapi.saicmobility.com, plt.yorentown.com, qapi.huolala.cn, r2.gzyct.com, res.pizzahut.com.cn, s.jiediankeji.com, saas-ad.cloudpnr.com, sauron-report.yonghuivip.com, smarket.dian.so, sto-customer-app.oss-cn-shanghai.aliyuncs.com, supplier-api.imdada.cn, suyun-guest.daojia.com, tbgapplet.carlsberg.asia, tm-api.pin-dao.cn, ucmp.sf-express.com, ump.ems.com.cn, vod-movie.maoyan.com, webapi.qmai.cn, webchatapp.fcbox.com, wechat-api.i-xiaoma.com.cn, www.deppon.com, wx.bthhotels.com, wx.maoyan.com, wxapp.bestwehotel.com, wxproj.seeyouyima.com, wxs-weixin.sd.zhumanggroup.com, mcsp.cloudpnr.com, api.szbgcx.cn, rms.meituan.com, chong.qq.com, wx.online-cmcc.cn, wx.10086.cn, ne.gdsz.sinopec.com, mobile.12306.cn, sg*.teld.cn, sg*.teld.cc
+hostname=wxsmw.wxs.qq.com, wximg.wxs.qq.com, 3pp.starbucks.com.cn, aag.enmonster.com, activity.yonghuivip.com, ad.xiaotucc.com, ads.ishansong.com, alittle-tea.oss-cn-shanghai.aliyuncs.com, api-fouth-mem.huazhu.com, api-marketing.zhinengxiyifang.cn, api.hellobike.com, api.hengdianfilm.com, api.kuaidihelp.com, api.maoyan.com, api.mcd.cn, api.pinduoduo.com, api.prod.dj.mstand.cn, api.songguo7.com, api.yonghuivip.com, apiproxy.zuche.com, apis.alenable.com, app.95504.net, app.homeinns.com, applets.jtexpress.com.cn, appuser-static.huolala.cn, as.xiaojukeji.com, cappapi.alittle-tea.com, cbd-gateway-service-applets.hualala.com, ccmsupport-sz.tenpay.com, coco-com.e.verystar.net, creditcardapp.bankcomm.com, customer-app.sto.cn, daijia.kuaidadi.com, dock.tenchii.com, dsp.fcbox.com, file.dian.so, flow.dmall.com, fscdn.zto.com, gw-passenger-wap.01zhuanche.com, hdgateway.zto.com, htwkop.xiaojukeji.com, images.qmai.cn, lawsonapi.yorentown.com, m.ctrip.com, mapi.xiaotucc.com, mbmodule-openapi.paas.cmbchina.com, member.lxjchina.com.cn, miniapp.sexytea2013.com, minicap.caocaokeji.cn, minifm.maxxipoint.com, minipro.95504.net, miniprogram.ishansong.com, mkt-gateway.tuhu.cn, mobile-api.imlaidian.com, mxsa.mxbc.net, newton.gumingnc.com, passenger.t3go.cn, passengerapi.saicmobility.com, plt.yorentown.com, qapi.huolala.cn, r2.gzyct.com, res.pizzahut.com.cn, s.jiediankeji.com, saas-ad.cloudpnr.com, sauron-report.yonghuivip.com, smarket.dian.so, sto-customer-app.oss-cn-shanghai.aliyuncs.com, supplier-api.imdada.cn, suyun-guest.daojia.com, tbgapplet.carlsberg.asia, tm-api.pin-dao.cn, ucmp.sf-express.com, ump.ems.com.cn, vod-movie.maoyan.com, webapi.qmai.cn, webchatapp.fcbox.com, wechat-api.i-xiaoma.com.cn, www.deppon.com, wx.bthhotels.com, wx.maoyan.com, wxapp.bestwehotel.com, wxproj.seeyouyima.com, wxs-weixin.sd.zhumanggroup.com, mcsp.cloudpnr.com, api.szbgcx.cn, rms.meituan.com, chong.qq.com, wx.online-cmcc.cn, wx.10086.cn, ne.gdsz.sinopec.com, mobile.12306.cn, sg*.teld.cn, sg*.teld.cc

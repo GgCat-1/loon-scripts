@@ -6,7 +6,7 @@
 #!openUrl = https://apps.apple.com/app/id1044283059
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-21
+#!date = 2026-12-24
 #!tag = 签到, 拼多多
 #!source = 7c6ce227972f39cf74174fd46f33e09474ad06f89fc6517e30fe1461044932f3
 
@@ -20,13 +20,13 @@ retryCron = input,"10 13 * * *",tag=补打时间
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/|api\.pinduoduo\.com\/api\/|mobile\.yangkeduo\.com\/)/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221c") with enable=${captureCk}, tag="拼多多获取CK", timeout=10
+request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/(proxy\/api\/|api\/|tandy_vase)|api\.pinduoduo\.com\/(api\/|proxy\/api\/)|mobile\.yangkeduo\.com\/(proxy\/api\/|api\/|tandy_vase))/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261224a") with enable=${captureCk}, tag="拼多多获取CK", timeout=10
 # > 定时任务@GgCat-1
-cron ${checkInCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221c") with enable=${autoCheckIn}, tag="拼多多打卡", timeout=300
-cron ${retryCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221c") with enable=${autoCheckIn}, tag="拼多多补打", timeout=300
+cron ${checkInCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261224a") with enable=${autoCheckIn}, tag="拼多多打卡", timeout=300
+cron ${retryCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261224a") with enable=${autoCheckIn}, tag="拼多多补打", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221c") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261221c") with tag="拼多多凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261224a") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261224a") with tag="拼多多凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

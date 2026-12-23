@@ -1,5 +1,5 @@
 /*
- * 吉利汽车 App 自动签到（Loon 本地版 v4.0，2026-12-19）
+ * 吉利汽车 App 自动签到（Loon 本地版 v4.1，2026-12-23）
  *
  * 两种运行模式，共用同一个文件：
  *   1) http-request 模式：打开吉利汽车 App 时，自动捕获请求头里的
@@ -25,6 +25,11 @@
  *   - 风控类返回自动等 60 秒换新时间戳再试一次；
  *   - 凭证检查增加上次签到日期、连续失败、能量体记录；
  *   - 捕获时间只在凭证变化时更新，另记最近一次见到凭证的时间。
+ *
+ * v4.1 优化：
+ *   - 点赞前先取消再重新点赞：已点赞状态下重复点赞幂等成功但不计
+ *     当日任务，签到会报「请先完成内容点赞后再签到」；
+ *   - 点赞后等 5 秒再签到（任务异步结算）。
  *
  * v4 优化：
  *   - 签到前自动给社区文章点赞（签到前置任务），文章从热门池按日轮换；
@@ -421,19 +426,19 @@ const LIKE_ARTICLE_POOL = [
   "2128420883784679424"
 ];
 
-async function likeArticle(cred, appVersion, flag, fixedSourceId) {
-  const dayIndex = Math.floor(Date.now() / 86400000);
-  const sourceId = fixedSourceId || LIKE_ARTICLE_POOL[dayIndex % LIKE_ARTICLE_POOL.length];
+async function likeOnce(cred, appVersion, flag, sourceId, domain) {
   const ts = Math.floor(Date.now() / 1000);
   const sign = md5("cId=" + CID + "&flag=" + flag + "&sourceId=" + sourceId + "&sourceType=2&ts=" + ts + SIGN_SALT);
   const body = JSON.stringify({
-    flag: flag,
+    flag: String(flag),
     ts: String(ts),
-    sourceType: "2",
+    sourceType: 2,
     cId: CID,
     sourceId: sourceId
   });
-  const likeHeaders = {
+  const res = await httpRequest({
+    url: "https://" + domain + "/api/v2/like/likeOrDisLike/risk",
+    headers: {
       "X-Data-Sign": sign,
       appVersion: appVersion,
       deviceSN: cred.devicesn,
@@ -459,37 +464,29 @@ async function likeArticle(cred, appVersion, flag, fixedSourceId) {
       platform: cred.platform || "iOS",
       "User-Agent": userAgentFor(cred, appVersion),
       "Content-Type": "application/json; charset=UTF-8"
-    };
-  // 先试 app.geely.com（签到同域名，无网关签名），不行再试社区网关域名
-  let res = await httpRequest({
-    url: "https://app.geely.com/api/v2/like/likeOrDisLike/risk",
-    headers: likeHeaders,
-    body
-  });
-  log("点赞 app.geely.com 结果: " + (res.message || res.code) + " HTTP " + res.__status);
-  if (res.code !== "success") {
-    res = await httpRequest({
-    url: "https://api-gw-toc.geely.com/api/v2/like/likeOrDisLike/risk",
-    headers: {
-      "X-Data-Sign": sign,
-      appVersion: appVersion,
-      deviceSN: cred.devicesn,
-      sweet_security_info: JSON.stringify({
-        appVersion: appVersion,
-        deviceUUID: cred.devicesn,
-        geelyDeviceId: cred.devicesn
-      }),
-      token: cred.token,
-      platform: cred.platform || "iOS",
-      "User-Agent": userAgentFor(cred, appVersion),
-      "Content-Type": "application/json; charset=UTF-8"
     },
     body
   });
-  }
   const ok = res.code === "success" || /成功|已点赞/.test(res.message || "");
-  log((flag ? "点赞" : "取消点赞") + "文章 " + sourceId + " 结果: " + (res.message || res.code) + " HTTP " + res.__status);
-  return { ok, sourceId, message: res.message || res.code };
+  log((flag ? "点赞" : "取消点赞") + " " + domain + " 文章 " + sourceId + " 结果: " + (res.message || res.code) + " HTTP " + res.__status);
+  return { ok, message: res.message || res.code };
+}
+
+async function likeArticle(cred, appVersion, flag, fixedSourceId) {
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const sourceId = fixedSourceId || LIKE_ARTICLE_POOL[dayIndex % LIKE_ARTICLE_POOL.length];
+  if (!flag) {
+    const r = await likeOnce(cred, appVersion, false, sourceId, "app.geely.com");
+    return { ok: r.ok, sourceId, message: r.message };
+  }
+  // v4.1：先取消再重新点赞，确保不是已点赞幂等。注意 2026-12-23 真机
+  // 实测：取消+重新点赞 app 域名均成功、等 5 秒后签到仍报「请先完成
+  // 内容点赞」，社区网关域名无网关签名返回 401——根因不在幂等，疑似
+  // 文章池文章失效或任务记账走带网关签名的社区请求，待抓包确认。
+  try { await likeOnce(cred, appVersion, false, sourceId, "app.geely.com"); } catch (e) { /* 取消失败不阻断 */ }
+  await sleep(1500);
+  const app = await likeOnce(cred, appVersion, true, sourceId, "app.geely.com").catch(() => ({ ok: false, message: "app点赞异常" }));
+  return { ok: app.ok, sourceId, message: app.message };
 }
 
 function recordFailure() {
@@ -525,6 +522,7 @@ async function runCheckin() {
       notify(
         "已捕获 token ✅",
         "捕获时间：" + when +
+          "\n最近见到凭证：" + (cred.lastSeenAt ? new Date(cred.lastSeenAt).toLocaleString("zh-CN", { hour12: false }) : "未知") +
           "\nApp 版本：" + (cred.appVersion || "未知") +
           "\ntoken 长度：" + String(cred.token).length +
           "\ndeviceSN 长度：" + String(cred.devicesn).length +
@@ -582,6 +580,8 @@ async function runCheckin() {
       log("点赞异常: " + (e && e.message ? e.message : e));
     }
 
+    // 点赞任务可能异步结算，等几秒再签到，避免任务未就绪被拒
+    if (likedSourceId) await sleep(5000);
     let res = await signInWithRetry(cred, appVersion);
     // 风控类返回：等 60 秒换新时间戳再试一次（手动测试不等待）
     if (

@@ -1,5 +1,5 @@
 /*
- * 吉利汽车 App 自动签到（Loon 本地版 v4.1，2026-12-23）
+ * 吉利汽车 App 自动签到（Loon 本地版 v6，2026-12-25）
  *
  * 两种运行模式，共用同一个文件：
  *   1) http-request 模式：打开吉利汽车 App 时，自动捕获请求头里的
@@ -26,14 +26,18 @@
  *   - 凭证检查增加上次签到日期、连续失败、能量体记录；
  *   - 捕获时间只在凭证变化时更新，另记最近一次见到凭证的时间。
  *
- * v4.1 优化：
- *   - 点赞前先取消再重新点赞：已点赞状态下重复点赞幂等成功但不计
- *     当日任务，签到会报「请先完成内容点赞后再签到」；
- *   - 点赞后等 5 秒再签到（任务异步结算）。
+ * v6 优化（2026-12-25 真机实测后）：
+ *   - 点赞不记账的根因是参数类型，不是域名：app.geely.com 点赞
+ *     接口需 flag:"true"（字符串）+ sourceType:2（数字），旧版
+ *     传反了（布尔 + 字符串）。网关 api-gw-toc 的 X-Ca 签名模板
+ *     确实不可复用，但根本不需要走网关；
+ *   - 签到前先查 getSignMsg 的 likedToday：已点赞不重复点，
+ *     未点赞才自动点赞（文章池按日轮换，失败换下一篇，最多
+ *     3 篇，间隔 2 秒），回读 likedToday=true 再签到，签后
+ *     取消点赞；回读仍为 false 才提醒 App 内手动点赞兜底；
+ *   - 今天已签到（toDaySign）直接短路，不重复点赞/签到。
  *
- * v4 优化：
- *   - 签到前自动给社区文章点赞（签到前置任务），文章从热门池按日轮换；
- *   - 点赞失败不阻断签到，通知里会标明点赞结果。
+ * v5（已废弃）：误判为网关签名问题，改为手动点赞提醒。
  *
  * 可选参数（插件 argument 里改）：
  *   delayMax=120  随机延迟上限秒数，0 表示不延迟
@@ -55,6 +59,7 @@ const LAST_SIGN_KEY = "geely_last_sign";
 const VERSION_CACHE_KEY = "geely_version_cache";
 const ENERGY_KEY = "geely_last_energy";
 const FAIL_KEY = "geely_fail_streak";
+const LIKE_TEMPLATE_KEY = "geely_like_template";
 const CID = "BLqo2nmmoPgGuJtFDWlUjRI2b1b";
 const SIGN_SALT = "0]3K@'9MK+6Jf";
 const FALLBACK_APP_VERSION = "3.25.0";
@@ -155,19 +160,14 @@ function readJSON(key) {
 
 function captureToken() {
   try {
-    // 社区点赞走 api-gw-toc 网关，真实请求头约 4KB（脚本自拼约 1KB，
-    // 缺网关头时点赞 success 但不记账）。用户在 App 内点赞时把请求头
-    // 模板存下来，签到时原样复用、只刷新 ts/X-Data-Sign/token。
+    // App 内点赞只记录时间供凭证检查诊断，不保存请求头模板
+    // （自动点赞走 app 域名，不需要网关签名模板）。
     if ($request && /likeOrDisLike/.test($request.url || "")) {
-      const tpl = {};
-      Object.keys($request.headers || {}).forEach((k) => {
-        if (!/^(host|content-length|connection)$/i.test(k)) tpl[k] = $request.headers[k];
-      });
       $persistentStore.write(
-        JSON.stringify({ headers: tpl, capturedAt: Date.now() }),
+        JSON.stringify({ capturedAt: Date.now() }),
         LIKE_TEMPLATE_KEY
       );
-      log("已捕获社区点赞请求头模板（" + Object.keys(tpl).length + " 个头，内容不打印）");
+      log("已记录 App 内点赞时间（内容不打印）");
     }
     const headers = {};
     const raw = ($request && $request.headers) || {};
@@ -375,7 +375,7 @@ async function signInWithRetry(cred, appVersion) {
   return res;
 }
 
-async function getSignMsg(cred, appVersion) {
+async function getSignState(cred) {
   const now = new Date();
   const body = JSON.stringify({
     year: String(now.getFullYear()),
@@ -392,10 +392,106 @@ async function getSignMsg(cred, appVersion) {
     },
     body,
   });
-  if (res.code === "success" && res.data && res.data.continuousSignDay !== undefined) {
-    return "本月累计签到：" + res.data.continuousSignDay + " 天";
+  if (res.code === "success" && res.data) return res.data;
+  log("签到状态查询失败：" + (res.message || res.code));
+  return null;
+}
+
+async function getSignMsg(cred, appVersion) {
+  const data = await getSignState(cred);
+  if (data && data.continuousSignDay !== undefined) {
+    return "本月累计签到：" + data.continuousSignDay + " 天";
   }
   return "";
+}
+
+/* ---------------- 自动点赞（签到前置） ----------------
+ * 根因纠正（2026-12-25 真机实测）：app.geely.com 点赞接口能记账，
+ * 前提是参数类型与 App 一致——flag 必须是字符串 "true"/"false"，
+ * sourceType 必须是数字 2。旧版传反（布尔 + 字符串），返回
+ * success 却不落账，一度误判为网关域名/签名问题。
+ * 记账判据用 getSignMsg 的 likedToday 回读，不靠点赞接口返回值。
+ */
+const LIKE_ARTICLE_POOL = [
+  "2133756609699209216",
+  "2133025544659521536",
+  "2133019861230698496",
+  "2124683418750087168",
+  "2133740853057966080",
+  "2132402869301895168",
+  "2128358553294098432",
+  "2128420883784679424",
+];
+
+async function likeOnce(cred, appVersion, flag, sourceId) {
+  const ts = Math.floor(Date.now() / 1000);
+  const sign = md5(
+    "cId=" + CID + "&flag=" + flag + "&sourceId=" + sourceId +
+    "&sourceType=2&ts=" + ts + SIGN_SALT
+  );
+  const body = JSON.stringify({
+    flag: flag, // 字符串 "true"/"false"，不能传布尔
+    ts: String(ts),
+    sourceType: 2, // 数字，不能传字符串
+    cId: CID,
+    sourceId: sourceId,
+  });
+  const res = await httpRequest({
+    url: "https://app.geely.com/api/v2/like/likeOrDisLike/risk",
+    headers: {
+      "X-Data-Sign": sign,
+      appVersion: appVersion,
+      deviceSN: cred.devicesn,
+      sweet_security_info: JSON.stringify({
+        appVersion: appVersion,
+        deviceUUID: cred.devicesn,
+        geelyDeviceId: cred.devicesn,
+      }),
+      token: cred.token,
+      platform: cred.platform || "iOS",
+      "User-Agent": userAgentFor(cred, appVersion),
+      "Content-Type": "application/json; charset=UTF-8",
+    },
+    body,
+  });
+  log((flag === "true" ? "点赞" : "取消点赞") + "文章 " + sourceId +
+      " 返回：" + (res.message || res.code) + " HTTP " + res.__status);
+  return res;
+}
+
+// 确保今日点赞已记账。返回 { ok, sourceId, line }；
+// sourceId 非空表示本次脚本点的赞，签到后需取消。
+async function ensureLiked(cred, appVersion, knownState) {
+  const state = knownState !== undefined ? knownState : await getSignState(cred);
+  if (state && state.likedToday === true) {
+    log("点赞阶段：likedToday=true，今天已点赞，不重复点");
+    return { ok: true, sourceId: null, line: "社区点赞：今日已点赞（未重复点）" };
+  }
+  if (!state) {
+    // 状态查不到时不盲目点赞，交给签到结果判断
+    log("点赞阶段：状态查询失败，跳过自动点赞，直接尝试签到");
+    return { ok: true, sourceId: null, line: "社区点赞：状态未知，未自动点赞" };
+  }
+  log("点赞阶段：likedToday=false，开始自动点赞");
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const maxTry = Math.min(3, LIKE_ARTICLE_POOL.length);
+  for (let i = 0; i < maxTry; i++) {
+    const sourceId = LIKE_ARTICLE_POOL[(dayIndex + i) % LIKE_ARTICLE_POOL.length];
+    if (i > 0) await sleep(2000); // 低频，防风控
+    const res = await likeOnce(cred, appVersion, "true", sourceId);
+    if (res.code !== "success") {
+      log("点赞阶段：第 " + (i + 1) + " 篇未成功，换下一篇");
+      continue;
+    }
+    await sleep(1500);
+    const after = await getSignState(cred);
+    if (after && after.likedToday === true) {
+      log("点赞阶段：回读 likedToday=true，记账确认");
+      return { ok: true, sourceId: sourceId, line: "社区点赞：自动点赞成功（已回读确认）" };
+    }
+    log("点赞阶段：接口 success 但回读 likedToday 仍为 false，换下一篇");
+  }
+  return { ok: false, sourceId: null, line: "社区点赞：自动点赞未记账" };
 }
 
 async function getEnergy(cred, appVersion) {
@@ -429,98 +525,6 @@ async function getEnergy(cred, appVersion) {
 }
 
 
-const LIKE_TEMPLATE_KEY = "geely_like_template";
-const LIKE_ARTICLE_POOL = [
-  "2135709969553715200",
-  "2135699377463918592",
-  "2133756609699209216",
-  "2133025544659521536",
-  "2133019861230698496",
-  "2124683418750087168",
-  "2133740853057966080",
-  "2132402869301895168",
-  "2128358553294098432",
-  "2128420883784679424"
-];
-
-async function likeOnce(cred, appVersion, flag, sourceId, domain) {
-  const ts = Math.floor(Date.now() / 1000);
-  const sign = md5("cId=" + CID + "&flag=" + flag + "&sourceId=" + sourceId + "&sourceType=2&ts=" + ts + SIGN_SALT);
-  const body = JSON.stringify({
-    flag: String(flag),
-    ts: String(ts),
-    sourceType: 2,
-    cId: CID,
-    sourceId: sourceId
-  });
-  const tpl = domain.indexOf("api-gw-toc") !== -1 ? readJSON(LIKE_TEMPLATE_KEY) : null;
-  const tplHeaders = tpl && tpl.headers ? Object.assign({}, tpl.headers) : null;
-  if (tplHeaders) {
-    Object.keys(tplHeaders).forEach((k) => {
-      if (/^x-data-sign$/i.test(k)) tplHeaders[k] = sign;
-      else if (/^token$/i.test(k)) tplHeaders[k] = cred.token;
-      else if (/^devicesn$/i.test(k)) tplHeaders[k] = cred.devicesn;
-    });
-  }
-  const res = await httpRequest({
-    url: "https://" + domain + "/api/v2/like/likeOrDisLike/risk",
-    headers: tplHeaders || {
-      "X-Data-Sign": sign,
-      appVersion: appVersion,
-      deviceSN: cred.devicesn,
-      sweet_security_info: JSON.stringify({
-        osVersion: "18.7",
-        geelyDeviceId: cred.devicesn,
-        deviceUUID: cred.devicesn,
-        brand: "Apple",
-        channel: "ios",
-        ua: userAgentFor(cred, appVersion),
-        appVersion: appVersion,
-        isUsingVpn: "false",
-        isSetProxy: "false",
-        os: "iOS",
-        isLBSEnabled: "false",
-        isJailbreak: "false",
-        platform: "ios",
-        networkType: "NETWORK_WIFI",
-        model: "iPhone",
-        os_version: "18.7"
-      }),
-      token: cred.token,
-      platform: cred.platform || "iOS",
-      "User-Agent": userAgentFor(cred, appVersion),
-      "Content-Type": "application/json; charset=UTF-8"
-    },
-    body
-  });
-  const ok = res.code === "success" || /成功|已点赞/.test(res.message || "");
-  log((flag ? "点赞" : "取消点赞") + " " + domain + " 文章 " + sourceId + " 结果: " + (res.message || res.code) + " HTTP " + res.__status);
-  return { ok, message: res.message || res.code };
-}
-
-async function likeArticle(cred, appVersion, flag, fixedSourceId) {
-  const dayIndex = Math.floor(Date.now() / 86400000);
-  const sourceId = fixedSourceId || LIKE_ARTICLE_POOL[dayIndex % LIKE_ARTICLE_POOL.length];
-  const hasTpl = !!(readJSON(LIKE_TEMPLATE_KEY) || {}).headers;
-  const domain = hasTpl ? "api-gw-toc.geely.com" : "app.geely.com";
-  if (!flag) {
-    let r = await likeOnce(cred, appVersion, false, sourceId, domain);
-    if (!r.ok && hasTpl) r = await likeOnce(cred, appVersion, false, sourceId, "app.geely.com");
-    return { ok: r.ok, sourceId, message: r.message };
-  }
-  // v4.1：先取消再重新点赞，确保不是已点赞幂等。注意 2026-12-23 真机
-  // 实测：取消+重新点赞 app 域名均成功、等 5 秒后签到仍报「请先完成
-  // 内容点赞」，社区网关域名无网关签名返回 401——根因不在幂等，疑似
-  // 文章池文章失效或任务记账走带网关签名的社区请求，待抓包确认。
-  try { await likeOnce(cred, appVersion, false, sourceId, domain); } catch (e) { /* 取消失败不阻断 */ }
-  await sleep(1500);
-  let app = await likeOnce(cred, appVersion, true, sourceId, domain).catch(() => ({ ok: false, message: "点赞异常" }));
-  if (!app.ok && hasTpl) {
-    app = await likeOnce(cred, appVersion, true, sourceId, "app.geely.com").catch(() => app);
-  }
-  return { ok: app.ok, sourceId, message: app.message };
-}
-
 function recordFailure() {
   const prev = readJSON(FAIL_KEY) || { streak: 0, lastDate: "" };
   if (prev.lastDate !== todayStr()) {
@@ -551,6 +555,11 @@ async function runCheckin() {
       const when = cred.capturedAt
         ? new Date(cred.capturedAt).toLocaleString("zh-CN", { hour12: false })
         : "未知（旧版本捕获）";
+      const tpl = readJSON(LIKE_TEMPLATE_KEY);
+      const tplLine = tpl && tpl.capturedAt
+        ? new Date(tpl.capturedAt).toLocaleString("zh-CN", { hour12: false }) +
+          "（仅诊断；自动点赞走 app 域名，不依赖此记录）"
+        : "无记录（不影响自动点赞）";
       notify(
         "已捕获 token ✅",
         "捕获时间：" + when +
@@ -565,7 +574,8 @@ async function runCheckin() {
           "\n能量体记录：" +
           ((readJSON(ENERGY_KEY) || {}).total !== undefined
             ? (readJSON(ENERGY_KEY) || {}).total
-            : "无")
+            : "无") +
+          "\n最近 App 内点赞：" + tplLine
       );
     }
     return finish();
@@ -601,19 +611,36 @@ async function runCheckin() {
     const appVersion = await getAppVersion(cred.appVersion);
     log("使用 App 版本：" + appVersion);
 
-    let likeLine = "";
-    let likedSourceId = null;
-    try {
-      const likeRes = await likeArticle(cred, appVersion, true);
-      likeLine = likeRes.ok ? "社区点赞：成功" : "社区点赞：未成功（" + likeRes.message + "）";
-      if (likeRes.ok) likedSourceId = likeRes.sourceId;
-    } catch (e) {
-      likeLine = "社区点赞：异常";
-      log("点赞异常: " + (e && e.message ? e.message : e));
+    // 先查状态：今天已签到直接短路，不重复点赞/签到。
+    const preState = await getSignState(cred);
+    if (preState && preState.toDaySign === true) {
+      log("状态回读：toDaySign=true，今天已签到，短路跳过（likedToday=" +
+          preState.likedToday + "）");
+      $persistentStore.write(today, LAST_SIGN_KEY);
+      clearFailure();
+      if (CONFIG.notify !== 0) {
+        notify("", "签到：今天已签到" +
+          (preState.continuousSignDay !== undefined
+            ? "\n本月累计签到：" + preState.continuousSignDay + " 天" : ""));
+      }
+      return finish();
     }
 
-    // 点赞任务可能异步结算，等几秒再签到，避免任务未就绪被拒
-    if (likedSourceId) await sleep(5000);
+    // 点赞前置：likedToday=false 才自动点赞，回读确认后才签到。
+    const likeRes = await ensureLiked(cred, appVersion, preState);
+    const likeLine = likeRes.line;
+    if (!likeRes.ok) {
+      const streak = recordFailure();
+      notify(
+        "签到待手动点赞 ⚠️",
+        "自动点赞未记账（已试文章池多篇并回读确认）。" +
+          "\n请打开吉利汽车 App，给任意社区内容点赞一次；" +
+          "点赞后 13:10 / 21:10 补签会自动完成签到，也可以手动运行测试立即签。" +
+          (streak >= 2 ? "\n已连续 " + streak + " 天未签上。" : "")
+      );
+      return finish();
+    }
+    log("签到阶段：点赞前置已满足，开始签到");
     let res = await signInWithRetry(cred, appVersion);
     // 风控类返回：等 60 秒换新时间戳再试一次（手动测试不等待）
     if (
@@ -649,6 +676,19 @@ async function runCheckin() {
 
     if (!success) {
       const streak = recordFailure();
+      const needLike = /点赞/.test(message);
+      if (needLike) {
+        // 业务前置未完成，不是签名/凭证问题：明确提醒手动点赞。
+        log("签到被拒：未完成内容点赞（业务前置），自动点赞未能记账，需手动兜底");
+        notify(
+          "签到待手动点赞 ⚠️",
+          "签到返回：" + message +
+            "\n自动点赞未记账，请打开吉利汽车 App，给任意社区内容点赞一次；" +
+            "点赞后 13:10 / 21:10 补签会自动完成签到，也可以手动运行测试立即签。" +
+            (streak >= 2 ? "\n已连续 " + streak + " 天未签上。" : "")
+        );
+        return finish();
+      }
       const kind =
         res.code === "network_error"
           ? (/超时/.test(message) ? "网络超时" : "网络异常")
@@ -669,41 +709,37 @@ async function runCheckin() {
     // 成功或今日已签到：记录日期，13:10 的补签任务会自动跳过
     $persistentStore.write(today, LAST_SIGN_KEY);
 
-    // 成功后阶段纳入预算：并行查询最长约 20s，取消点赞最长约 43s（含等 3s）。
-    // 预算不足时先发成功通知（保证不被 timeout 杀掉丢通知），再量力取消点赞。
+    // 成功后并行查询累计天数与能量体（最长约 20s，纳入预算）。
     let extra = [];
-    let notified = false;
-    const sendSuccessNotify = () => {
-      if (notified || CONFIG.notify === 0) return;
-      notified = true;
-      notify("", ["签到：" + message, likeLine].concat(extra.filter(Boolean)).join("\n"));
-    };
-    if (timeLeftMs() > 70000) {
+    if (timeLeftMs() > 30000) {
       extra = await Promise.all([
         getSignMsg(cred, appVersion).catch(() => ""),
         getEnergy(cred, appVersion).catch(() => ""),
       ]);
     } else {
-      log("剩余预算不足，跳过签到后查询，先发成功通知");
-      sendSuccessNotify();
+      log("剩余预算不足，跳过签到后查询");
     }
-
-    if (likedSourceId) {
-      if (timeLeftMs() > 45000) {
+    // 签到成功后取消本次脚本的点赞（当日 likedToday 记录不回溯）。
+    let finalLikeLine = likeLine;
+    if (likeRes.sourceId) {
+      if (timeLeftMs() > 25000) {
         try {
-          await new Promise((r) => setTimeout(r, 3000));
-          const unlikeRes = await likeArticle(cred, appVersion, false, likedSourceId);
-          likeLine += unlikeRes.ok ? "（已取消）" : "（取消失败）";
+          await sleep(2000);
+          const unlikeRes = await likeOnce(cred, appVersion, "false", likeRes.sourceId);
+          finalLikeLine += unlikeRes.code === "success" ? "（已取消）" : "（取消失败）";
         } catch (e) {
-          likeLine += "（取消异常）";
+          finalLikeLine += "（取消异常）";
           log("取消点赞异常: " + (e && e.message ? e.message : e));
         }
       } else {
-        likeLine += "（预算不足，未取消）";
+        finalLikeLine += "（预算不足，未取消）";
         log("剩余预算不足，跳过取消点赞");
       }
     }
-    sendSuccessNotify();
+    if (CONFIG.notify !== 0) {
+      notify("", ["签到：" + message, finalLikeLine]
+        .concat(extra.filter(Boolean)).join("\n"));
+    }
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     log("签到异常: " + msg);

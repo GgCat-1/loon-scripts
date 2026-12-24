@@ -1,12 +1,12 @@
 #!name = 吉利汽车自动签到
-#!desc = 打开吉利汽车 App 自动捕获 token，每天 08:10 先社区点赞再签到、签到后自动取消点赞，13:10 与 21:10 自动补签（已签到自动跳过，时间可在插件页修改）。token 只存本地、不会出现在通知里；失效时重新打开 App 即可重新捕获。
+#!desc = 打开吉利汽车 App 自动捕获 token，每天 08:10 自动签到，13:10 与 21:10 自动补签（已签到自动跳过，时间可在插件页修改）。签到前自动点赞社区内容（先查 likedToday，已点不重复点，回读确认记账后签到，签后取消点赞）；自动点赞未记账时才提醒 App 内手动点赞兜底。token 只存本地、不会出现在通知里；失效时重新打开 App 即可重新捕获。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/87/44/8e/87448ed6-06d2-a315-7266-fc738e9ab990/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg
 #!openUrl = https://apps.apple.com/cn/app/id1518762715
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-21
+#!date = 2026-12-25
 #!tag = 签到, 吉利汽车
 #!source = a984862d67cee842fbd25337f4bda9da08d77359f65b8a2642b4e2308d3e7bb1
 
@@ -21,14 +21,14 @@ eveningCron = input,"10 21 * * *",tag=晚间补签
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/(app\.geely\.com\/(my\/getActionPost|api\/v1\/userSign\/[^\/]+|api\/v1\/growthSystem\/energyBody\/summary|api\/v1\/point\/available)|api-gw-toc\.geely\.com\/api\/v2\/like\/likeOrDisLike\/risk)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with enable=${captureToken}, tag="吉利汽车获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/(app\.geely\.com\/(my\/getActionPost|api\/v1\/userSign\/[^\/]+|api\/v1\/growthSystem\/energyBody\/summary|api\/v1\/point\/available))(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with enable=${captureToken}, tag="吉利汽车获取凭证", timeout=10
 # > 定时任务@GgCat-1
-cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with enable=${autoSign}, tag="吉利汽车签到", timeout=300
-cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with enable=${autoSign}, tag="吉利汽车补签", timeout=300
-cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with enable=${autoSign}, tag="吉利汽车晚间补签", timeout=300
+cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with enable=${autoSign}, tag="吉利汽车签到", timeout=300
+cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with enable=${autoSign}, tag="吉利汽车补签", timeout=300
+cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with enable=${autoSign}, tag="吉利汽车晚间补签", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with tag="吉利汽车签到（手动测试）", img_url="checkmark.circle.system", timeout=180
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261224a") with tag="吉利汽车凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with tag="吉利汽车签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225b") with tag="吉利汽车凭证检查", img_url="key.system", timeout=10
 
 [MitM]
-hostname = app.geely.com, api-gw-toc.geely.com
+hostname = app.geely.com

@@ -89,7 +89,7 @@ function capture() {
 
 function request(method, url, headers, body) {
   return new Promise((resolve) => {
-    const params = { url, headers, timeout: 15000, node: "DIRECT" };
+    const params = { url, headers, timeout: 15000, node: "DIRECT", insecure: false };
     if (body !== undefined) params.body = body;
     $httpClient[method](params, (error, response, data) => {
       if (error) {

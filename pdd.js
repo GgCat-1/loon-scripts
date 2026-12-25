@@ -206,7 +206,8 @@ function pddPostOnce(st, path, payload) {
         headers: headers,
         body: JSON.stringify(payload || {}),
         timeout: 15000,
-        node: "DIRECT"
+        node: "DIRECT",
+        insecure: false
     };
     return new Promise((resolve, reject) => {
         let settled = false;

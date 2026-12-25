@@ -233,6 +233,7 @@ function httpRequest(options) {
       headers: options.headers || {},
       timeout: 15000,
       node: "DIRECT",
+      insecure: false,
     };
     if (options.body !== undefined) params.body = options.body;
 

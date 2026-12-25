@@ -1,12 +1,12 @@
 #!name = 微信外部链接解锁
-#!desc = 跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。
+#!desc = 跳过微信外部链接拦截中间页，支付宝链接弹窗跳转。仅跳过中间页，打开前请自行核对链接域名，谨防钓鱼。需开启 MITM 并信任证书。权限（Loon 3.5.4+）：需开「修改请求目标、发送通知」（跳转原始链接、支付宝/非网页链接通知）；「网络访问、持久化存储、访问 Loon 配置」可关。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
 #!openUrl = https://apps.apple.com/app/id414478124
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-21
+#!date = 2026-12-25
 #!tag = 功能增强, 微信
 #!source = af3245ad52313009a527010fae1af2884050d449e7381425ebcd3210495e13ca
 

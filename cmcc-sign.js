@@ -258,7 +258,7 @@ function md5(str) {
 // ---------- HTTP ----------
 function http(method, url, headers, body, extra) {
   return new Promise((resolve, reject) => {
-    const params = Object.assign({ url, headers: headers || {}, timeout: 20000, node: "DIRECT", "auto-redirect": false }, extra || {});
+    const params = Object.assign({ url, headers: headers || {}, timeout: 20000, node: "DIRECT", "auto-redirect": false, insecure: false }, extra || {});
     if (body !== undefined) params.body = body;
     $httpClient[method](params, (err, resp, data) => {
       if (err) return reject(new Error("网络请求失败：" + safeMsg(err.message || err)));

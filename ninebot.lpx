@@ -1,12 +1,12 @@
 #!name = 九号出行自动签到
-#!desc = 打开九号出行签到页自动捕获凭证，每天 08:05 自动签到、13:05 与 21:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证只存本地、不会出现在通知里；失效时重新打开签到页即可重新捕获。
+#!desc = 打开九号出行签到页自动捕获凭证，每天 08:05 自动签到、13:05 与 21:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证只存本地、不会出现在通知里；失效时重新打开签到页即可重新捕获。权限（Loon 3.5.4+）：需开「网络访问、持久化存储、发送通知」；「修改请求目标、访问 Loon 配置」可关。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/9f/7c/099f7c2f-c5b0-878b-b919-b4819d8e1762/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg
 #!openUrl = https://apps.apple.com/cn/app/id1458698038
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-22
+#!date = 2026-12-25
 #!tag = 签到, 九号出行
 #!source = 42132e1898daab566a4b567fdda4bf9379dc5c396c68511be4d8d0bdde95aebb
 
@@ -21,14 +21,14 @@ eveningCron = input,"5 21 * * *",tag=晚间补签
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.com\/(portal\/api\/user-sign\/v2\/(status|sign|calendar)|app-api\/api\/user-sign\/v2\/my-page\/status)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with enable=${captureToken}, tag="九号出行获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.com\/(portal\/api\/user-sign\/v2\/(status|sign|calendar)|app-api\/api\/user-sign\/v2\/my-page\/status)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${captureToken}, tag="九号出行获取凭证", timeout=10
 # > 定时任务@GgCat-1
-cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with enable=${autoSign}, tag="九号出行签到", timeout=120
-cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with enable=${autoSign}, tag="九号出行补签", timeout=120
-cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with enable=${autoSign}, tag="九号出行晚间补签", timeout=120
+cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${autoSign}, tag="九号出行签到", timeout=120
+cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${autoSign}, tag="九号出行补签", timeout=120
+cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${autoSign}, tag="九号出行晚间补签", timeout=120
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=60
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261222e") with tag="九号出行凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=60
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with tag="九号出行凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = cn-cbu-gateway.ninebot.com

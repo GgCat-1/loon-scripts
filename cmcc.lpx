@@ -1,12 +1,12 @@
 #!name = 中国移动自动签到
-#!desc = 冷启动中国移动 App 后搜索「签到」进入签到页自动捕获凭证，每天 08:05 自动签到并领奖、13:05 与 21:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证过期自动刷新（等同一次一键登录，带冷却、勿频繁手动刷新）；凭证只存本地、不会出现在通知里。
+#!desc = 冷启动中国移动 App 后搜索「签到」进入签到页自动捕获凭证，每天 08:05 自动签到并领奖、13:05 与 21:05 自动补签（已签到自动跳过，时间可在插件页修改）。凭证过期自动刷新（等同一次一键登录，带冷却、勿频繁手动刷新）；凭证只存本地、不会出现在通知里。权限（Loon 3.5.4+）：需开「网络访问、持久化存储、发送通知」；「修改请求目标、访问 Loon 配置」可关。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6c/b1/2b/6cb12b04-241d-1b2b-83b9-a73d04ff5200/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
 #!openUrl = https://apps.apple.com/cn/app/id583700738
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-23
+#!date = 2026-12-25
 #!tag = 签到, 中国移动
 #!source = b93dade30894909da8d7d21c398162516d0e5980d5d691e28ef36988beb76f5b
 
@@ -21,18 +21,18 @@ eveningCron = input,"5 21 * * *",tag=晚间补签
 
 [Script]
 # > 自动捕获凭证@GgCat-1
-request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10
-response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10
-request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
-request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
 # > 定时任务@GgCat-1
-cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${autoSign}, tag="中国移动签到", timeout=300
-cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${autoSign}, tag="中国移动补签", timeout=300
-cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with enable=${autoSign}, tag="中国移动晚间补签", timeout=300
+cron ${signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${autoSign}, tag="中国移动签到", timeout=300
+cron ${noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${autoSign}, tag="中国移动补签", timeout=300
+cron ${eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${autoSign}, tag="中国移动晚间补签", timeout=300
 # > 手动入口@GgCat-1
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with tag="中国移动签到（手动测试）", img_url="checkmark.circle.system", timeout=180
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with tag="中国移动刷新测试", img_url="arrow.clockwise.system", timeout=180
-generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261223c") with tag="中国移动凭证检查", img_url="key.system", timeout=10
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动刷新测试", img_url="arrow.clockwise.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动凭证检查", img_url="key.system", timeout=10
 
 [MitM]
 hostname = wx.10086.cn, client.app.coc.10086.cn

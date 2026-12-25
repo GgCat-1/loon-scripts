@@ -1,12 +1,12 @@
 #!name = 36氪去广告
-#!desc = 拦截 36氪广告展示接口（开屏与信息流广告下发）。1 项开关可调，内容异常时关「广告接口」恢复。需开启 MITM 并信任证书。
+#!desc = 拦截 36氪广告展示接口（开屏与信息流广告下发）。1 项开关可调，内容异常时关「广告接口」恢复。需开启 MITM 并信任证书。权限（Loon 3.5.4+）：五项（网络访问、修改请求目标、持久化存储、发送通知、访问 Loon 配置）均可关，不影响去广告。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/36Kr.png
 #!openUrl = https://apps.apple.com/app/id593394038
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-21
+#!date = 2026-12-25
 #!tag = 去广告, 36氪
 #!source = f08a86201ed21621e1c166707e37bf380209dc418b51d9af77824d99eecd89da
 

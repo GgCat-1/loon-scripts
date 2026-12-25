@@ -1,12 +1,12 @@
 #!name = 知乎去广告
-#!desc = 移除开屏/首页 Banner/信息流/搜索/回答/评论/我的页面/侧边栏广告与推广，54 项细分开关可在插件页或 App 内「首页/我的页-侧边栏-Zhihu」控制隐藏/恢复。需开启 MITM 并信任证书。
+#!desc = 移除开屏/首页 Banner/信息流/搜索/回答/评论/我的页面/侧边栏广告与推广，54 项细分开关可在插件页或 App 内「首页/我的页-侧边栏-Zhihu」控制隐藏/恢复。需开启 MITM 并信任证书。权限（Loon 3.5.4+）：需开「持久化存储」（保存 App 内开关面板设置）；「网络访问、修改请求目标、发送通知、访问 Loon 配置」可关。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Zhihu.png
 #!openUrl = https://apps.apple.com/app/id432274380
 #!system = iOS, iPadOS
 #!loon_version = 3.5.3(1014)
-#!date = 2026-12-21
+#!date = 2026-12-25
 #!tag = 去广告, 知乎
 #!source = 70bffe4968691d40927244d137d9cb8a42baf38509fd65f486e2297fbe7f31c4
 

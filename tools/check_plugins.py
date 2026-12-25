@@ -15,6 +15,14 @@ Checks (stdlib only, no network):
   * script URLs pointing at this repo exist as files
   * literal rewrite/script hostnames are covered by [MitM] hostname
   * binary_body_mode entries also set requires_body=true
+  * desc states the Loon 3.5.4 five-permission requirement
+  * every [Rule] line carries an explicit plugin policy (DIRECT / PROXY /
+    REJECT family); a missing policy silently defaults to DIRECT (allow)
+  * no [IP Rewrite] section (removed in Loon 3.5.4 release)
+  * [General] keys stay inside the official plugin whitelist
+  * no PROCESS rules (macOS only; iOS ignores the whole logical rule)
+  * README carries a loon://import?plugin= link per plugin whose decoded
+    URL hashes to that plugin's #!source
   * JS files pass `node --check` when node is available
 Warnings (do not fail): [Rule] line-tail enable=${...} (community syntax,
 not in official docs -- verify on device).
@@ -25,6 +33,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW_BASE = "https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/"
@@ -34,6 +43,38 @@ LEGACY = ["script-path=", "http-request", "http-response", "%APPEND%",
           "[URL Rewrite]", "requires-body", "binary-body-mode", "img-url"]
 # ${...} names that are Loon built-ins, not [Argument] parameters
 BUILTINS = {"url", "request.method", "response.status"}
+# Official plugin [General] whitelist (nsloon.app Plugin docs); anything
+# else is silently ignored when declared from a plugin.
+GENERAL_WHITELIST = {"bypass-tun", "include-tun", "skip-proxy", "real-ip",
+                     "always-real-ip", "dns-server", "doh-server",
+                     "doq-server", "doh3-server", "ipv6-vif"}
+POLICY_RE = re.compile(r"^(DIRECT|PROXY|REJECT(-[A-Z]+)*)$")
+
+
+def top_level_segments(line):
+    """Split a rule line on commas outside quotes and parentheses."""
+    segs, cur, depth, quote = [], [], 0, None
+    for ch in line:
+        if quote:
+            cur.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            cur.append(ch)
+        elif ch == "(":
+            depth += 1
+            cur.append(ch)
+        elif ch == ")":
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            segs.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    segs.append("".join(cur).strip())
+    return segs
 
 
 def parse(text):
@@ -94,6 +135,31 @@ def check_plugin(path, text):
         if "binary_body_mode=true" in line and "requires_body=true" not in line:
             errors.append(f"{rel}: binary_body_mode without requires_body: {line[:60]}...")
 
+    if "权限（Loon 3.5.4+" not in header.get("desc", ""):
+        errors.append(f"{rel}: desc does not state the Loon 3.5.4 "
+                      "five-permission requirement")
+
+    for name in sections:
+        if name.lower() == "ip rewrite":
+            errors.append(f"{rel}: [IP Rewrite] was removed in Loon 3.5.4; "
+                          "the section is skipped / rejected there")
+    for line in sections.get("General", []):
+        key = line.split("=", 1)[0].strip().lower()
+        if key not in GENERAL_WHITELIST:
+            errors.append(f"{rel}: [General] key {key!r} is outside the "
+                          "official plugin whitelist and would be ignored")
+
+    for line in sections.get("Rule", []):
+        if re.search(r"\bPROCESS(-NAME|-PATH)?\s*,", line):
+            errors.append(f"{rel}: PROCESS rule is macOS-only and iOS "
+                          f"ignores the whole logical rule: {line[:60]}")
+            continue
+        segs = top_level_segments(line)
+        # Options (no-resolve, enable=${...}) may trail the policy.
+        if not any(POLICY_RE.match(s) for s in segs[1:]):
+            errors.append(f"{rel}: [Rule] line has no explicit policy "
+                          f"(defaults to DIRECT/allow): {line[:60]}")
+
     if any(re.search(r",\s*enable=\$\{", line) for line in sections.get("Rule", [])):
         warnings.append(f"{rel}: [Rule] enable=${{...}} is community syntax, "
                         "not in official docs; verify switch on device")
@@ -127,6 +193,23 @@ def run_checks():
         e, w = check_plugin(path, path.read_text())
         errors += e
         warnings += w
+    readme = (ROOT / "README.md").read_text()
+    for path in plugins:
+        rel = path.relative_to(ROOT).as_posix()
+        link = "loon://import?plugin=" + urllib.parse.quote(RAW_BASE + rel, safe="")
+        if link not in readme:
+            errors.append(f"README.md: missing one-tap import link for {rel}")
+    for enc in re.findall(r"loon://import\?plugin=(https%3A[^\s)]+)",
+                          readme, re.IGNORECASE):
+        url = urllib.parse.unquote(enc)
+        if not url.startswith(RAW_BASE) or not (ROOT / url[len(RAW_BASE):]).exists():
+            errors.append(f"README.md: import link target not in repo: {url}")
+            continue
+        header, _, _ = parse((ROOT / url[len(RAW_BASE):]).read_text())
+        digest = hashlib.sha256(url.encode()).hexdigest()
+        if header.get("source") != digest:
+            errors.append(f"README.md: import URL for {url[len(RAW_BASE):]} "
+                          "does not hash to its #!source")
     node = shutil.which("node")
     for js in sorted(ROOT.rglob("*.js")):
         if node:
@@ -143,7 +226,7 @@ def run_checks():
 
 
 GOOD = """#!name = 示例
-#!desc = 示例
+#!desc = 示例。权限（Loon 3.5.4+）：五项均可关。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://example.com/icon.png
@@ -156,6 +239,13 @@ GOOD = """#!name = 示例
 
 [Argument]
 adApi = switch,true,tag=广告接口
+
+[General]
+bypass-tun = 192.168.0.0/16
+
+[Rule]
+DOMAIN,ads.example.com,REJECT
+AND,((URL-REGEX, "^http://example\\.com/a,b"), (USER-AGENT, "Example*")),REJECT-NO-DROP
 
 [Script]
 response if ${{url}} ~= /^https:\\/\\/api\\.example\\.com\\//i then script("https://example.com/x.js", ${{adApi}}) with requires_body=true
@@ -176,7 +266,23 @@ def self_test():
     assert not good_errors, good_errors
     assert any("shorthand" in e for e in bad_errors), bad_errors
     assert any("placeholder" in e for e in bad_errors), bad_errors
-    print("self-test passed (good fixture clean, bad fixture caught)")
+    variants = {
+        "no explicit policy": GOOD.replace(
+            "DOMAIN,ads.example.com,REJECT", "DOMAIN,ads.example.com"),
+        "[IP Rewrite]": GOOD + "\n[IP Rewrite]\n10.7.0.1 = reflect\n",
+        "outside the official plugin whitelist": GOOD.replace(
+            "bypass-tun = 192.168.0.0/16", "allow-wifi-access = true"),
+        "PROCESS rule": GOOD.replace(
+            "DOMAIN,ads.example.com,REJECT",
+            "AND,((PROCESS-NAME,curl),(DOMAIN,ads.example.com)),REJECT"),
+        "five-permission": GOOD.replace(
+            "权限（Loon 3.5.4+）：五项均可关。", ""),
+    }
+    for needle, text in variants.items():
+        errs, _ = check_plugin(ROOT / rel, text.format(source=src))
+        assert any(needle in e for e in errs), (needle, errs)
+    print("self-test passed (good fixture clean, "
+          f"{1 + len(variants)} bad fixtures caught)")
     return 0
 
 

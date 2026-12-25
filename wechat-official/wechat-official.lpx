@@ -1,12 +1,12 @@
 #!name = 微信公众号去广告
-#!desc = 过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，「广告素材域名」默认关闭，开启可能误伤文章图片视频，需要时再开。需开启 MITM 并信任证书。
+#!desc = 过滤公众号文章内广告、相关推荐、推荐搜索与广告素材域名。2 项开关可调，「广告素材域名」默认关闭，开启可能误伤文章图片视频，需要时再开。需开启 MITM 并信任证书。权限（Loon 3.5.4+）：五项（网络访问、修改请求目标、持久化存储、发送通知、访问 Loon 配置）均可关，不影响去广告。
 #!author = GgCat-1
 #!homepage = https://github.com/GgCat-1/loon-scripts
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
 #!openUrl = https://apps.apple.com/app/id414478124
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-22
+#!date = 2026-12-25
 #!tag = 去广告, 微信公众号
 #!source = e44ff3cc781e1bccc34ca15c75284b254329a14bb31dcf667d46f8f3e488186d
 

@@ -6,7 +6,7 @@
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WeixinMiniPrograms.png
 #!system = iOS, iPadOS
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-25
+#!date = 2026-12-26
 #!tag = 去广告, 微信小程序
 #!source = 0ef71341c29cbaa8588ec527cbb1bb687568750b505791fd4fec87aa9c36b405
 
@@ -25,6 +25,14 @@ DOMAIN,ads-shopping.shouqianba.com,REJECT
 DOMAIN,ad.maoyan.com,REJECT
 DOMAIN,e.jparking.cn,REJECT
 DOMAIN,osscdn-kbad.kuaidihelp.com,REJECT
+# --- 腾讯广告联盟纯广告域名（借鉴秋风规则 Only.Ads 分类，2026-12-26）---
+DOMAIN,ad.qq.com,REJECT
+DOMAIN,adsfile.qq.com,REJECT
+DOMAIN,adslvfile.qq.com,REJECT
+DOMAIN,adstextview.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkreport.e.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
 
 [Rewrite]
 

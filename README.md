@@ -10,6 +10,12 @@
 
 ## 签到打卡
 
+### 四合一自动签到（推荐）
+- 插件：[sign-all.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/sign-all.lpx)
+- 一键导入：[导入到 Loon](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGgCat-1%2Floon-scripts%2Fmain%2Fsign-all.lpx)
+- 功能：九号/移动/吉利/拼多多四个签到整合为一个插件，脚本文件保持独立，凭证存储键不变。**与下面四个单插件不要同时启用**，避免重复签到。
+
+
 ### 吉利汽车自动签到
 - 插件：[geely.lpx](https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely.lpx)
 - 一键导入：[导入到 Loon](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FGgCat-1%2Floon-scripts%2Fmain%2Fgeely.lpx)

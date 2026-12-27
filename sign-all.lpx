@@ -1,0 +1,78 @@
+#!name = 四合一自动签到
+#!desc = 九号出行、中国移动、吉利汽车、拼多多百亿补贴四合一自动签到。各 App 打开对应签到/打卡页自动捕获凭证，定时错开：九号/移动 08:05、吉利 08:10（签前自动点赞回读、签后取消）、拼多多 08:18，午间晚间自动补签，已签自动跳过。凭证只存本地；移动凭证过期自动刷新（带冷却）。权限（Loon 3.5.4+）：需开「网络访问、持久化存储、发送通知」；「修改请求目标、访问 Loon 配置」可关。与四个单插件不要同时启用，避免重复签到。
+#!author = GgCat-1
+#!homepage = https://github.com/GgCat-1/loon-scripts
+#!openUrl = https://github.com/GgCat-1/loon-scripts
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PinDuoDuo.png
+#!system = iOS, iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-26
+#!tag = 签到, 九号出行, 中国移动, 吉利汽车, 拼多多
+#!source = 0b46cd2eaff6fb5e195aa7f477b81fd5b67d2336b471b98f18a84dfec4274c11
+
+# 四个单插件整合版，脚本文件保持独立：ninebot-sign.js / cmcc-sign.js / geely-sign.js / pdd.js，致谢见各文件头。
+
+[Argument]
+nb_autoSign = switch,true,tag=九号-定时签到
+nb_captureToken = switch,true,tag=九号-捕获凭证
+nb_signCron = input,"5 8 * * *",tag=九号-签到时间
+nb_noonCron = input,"5 13 * * *",tag=九号-午间补签
+nb_eveningCron = input,"5 21 * * *",tag=九号-晚间补签
+cm_autoSign = switch,true,tag=移动-定时签到
+cm_captureToken = switch,true,tag=移动-捕获凭证
+cm_signCron = input,"5 8 * * *",tag=移动-签到时间
+cm_noonCron = input,"5 13 * * *",tag=移动-午间补签
+cm_eveningCron = input,"5 21 * * *",tag=移动-晚间补签
+gl_autoSign = switch,true,tag=吉利-定时签到
+gl_captureToken = switch,true,tag=吉利-捕获凭证
+gl_signCron = input,"10 8 * * *",tag=吉利-签到时间
+gl_noonCron = input,"10 13 * * *",tag=吉利-午间补签
+gl_eveningCron = input,"10 21 * * *",tag=吉利-晚间补签
+pdd_autoCheckIn = switch,true,tag=拼多多-定时打卡
+pdd_captureCk = switch,true,tag=拼多多-捕获 CK
+pdd_checkInCron = input,"18 8 * * *",tag=拼多多-打卡时间
+pdd_retryCron = input,"10 13 * * *",tag=拼多多-补打时间
+
+[Script]
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/cn-cbu-gateway\.ninebot\.com\/(portal\/api\/user-sign\/v2\/(status|sign|calendar)|app-api\/api\/user-sign\/v2\/my-page\/status)(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${nb_captureToken}, tag="九号出行获取凭证", timeout=10
+# > 定时任务@GgCat-1
+cron ${nb_signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${nb_autoSign}, tag="九号出行签到", timeout=120
+cron ${nb_noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${nb_autoSign}, tag="九号出行补签", timeout=120
+cron ${nb_eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with enable=${nb_autoSign}, tag="九号出行晚间补签", timeout=120
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with tag="九号出行签到（手动测试）", img_url="checkmark.circle.system", timeout=60
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/ninebot-sign.js?v=20261225a") with tag="九号出行凭证检查", img_url="key.system", timeout=10
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_captureToken}, tag="中国移动获取凭证", timeout=10
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\//i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_captureToken}, tag="中国移动获取凭证", timeout=10
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_captureToken}, tag="中国移动获取凭证", timeout=10, requires_body=true
+# > 定时任务@GgCat-1
+cron ${cm_signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_autoSign}, tag="中国移动签到", timeout=300
+cron ${cm_noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_autoSign}, tag="中国移动补签", timeout=300
+cron ${cm_eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with enable=${cm_autoSign}, tag="中国移动晚间补签", timeout=300
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动刷新测试", img_url="arrow.clockwise.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/cmcc-sign.js?v=20261225a") with tag="中国移动凭证检查", img_url="key.system", timeout=10
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/(app\.geely\.com\/(my\/getActionPost|api\/v1\/userSign\/[^\/]+|api\/v1\/growthSystem\/energyBody\/summary|api\/v1\/point\/available))(\?.*)?$/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with enable=${gl_captureToken}, tag="吉利汽车获取凭证", timeout=10
+# > 定时任务@GgCat-1
+cron ${gl_signCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with enable=${gl_autoSign}, tag="吉利汽车签到", timeout=300
+cron ${gl_noonCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with enable=${gl_autoSign}, tag="吉利汽车补签", timeout=300
+cron ${gl_eveningCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with enable=${gl_autoSign}, tag="吉利汽车晚间补签", timeout=300
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with tag="吉利汽车签到（手动测试）", img_url="checkmark.circle.system", timeout=180
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/geely-sign.js?v=20261225c") with tag="吉利汽车凭证检查", img_url="key.system", timeout=10
+# > 自动捕获凭证@GgCat-1
+request if ${url} ~= /^https:\/\/(m\.pinduoduo\.net\/(proxy\/api\/|api\/|tandy_vase)|api\.pinduoduo\.com\/(api\/|proxy\/api\/)|mobile\.yangkeduo\.com\/(proxy\/api\/|api\/|tandy_vase))/i then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261225a") with enable=${pdd_captureCk}, tag="拼多多获取CK", timeout=10
+# > 定时任务@GgCat-1
+cron ${pdd_checkInCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261225a") with enable=${pdd_autoCheckIn}, tag="拼多多打卡", timeout=300
+cron ${pdd_retryCron} then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261225a") with enable=${pdd_autoCheckIn}, tag="拼多多补打", timeout=300
+# > 手动入口@GgCat-1
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261225a") with tag="拼多多打卡（手动测试）", img_url="checkmark.circle.system", timeout=240
+generic then script("https://raw.githubusercontent.com/GgCat-1/loon-scripts/main/pdd.js?v=20261225a") with tag="拼多多凭证检查", img_url="key.system", timeout=10
+
+[MitM]
+hostname = cn-cbu-gateway.ninebot.com, wx.10086.cn, client.app.coc.10086.cn, app.geely.com, m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
